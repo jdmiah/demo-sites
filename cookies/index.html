@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumb Club — Cookies Made to Melt</title>
+<meta name="claude:search" content="Concept website for a small-batch cookie bakery called Crumb Club. Scrolling turns a real cookie photo into a s'more with chocolate and toasted marshmallow; visitors fill a six-cookie box, read the bakery story and place a pickup order. Warm cream and cocoa colours with bold serif headlines, like a bakery landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f5ede1; --cream2:#ece0cf; --cocoa:#2e1a10; --cocoa2:#4a2c1b;
+  --caramel:#c8833f; --gold:#e6b46d; --ink:#2e1a10; --muted:#7a6252;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;font-weight:900;letter-spacing:-.02em;line-height:.92}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{width:min(1200px,92vw);margin:0 auto}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto;z-index:50;padding:18px 0;transition:background .4s,padding .4s}
+nav.solid{background:rgba(245,237,225,.86);backdrop-filter:blur(14px);padding:12px 0;box-shadow:0 1px 0 rgba(46,26,16,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:Fraunces;font-weight:900;font-size:26px;letter-spacing:-.03em;line-height:.8}
+.logo small{display:block;font-family:Manrope;font-weight:700;font-size:9px;letter-spacing:.3em;text-transform:uppercase;margin-top:4px}
+.links{display:flex;gap:34px;font-size:14px;font-weight:500}
+.links a{position:relative}
+.links a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--caramel);transition:width .3s}
+.links a:hover::after{width:100%}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--cocoa);color:var(--cream);padding:13px 22px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--caramel)}
+.btn.ghost{background:transparent;border:1.5px solid var(--cocoa);color:var(--cocoa)}
+.btn.ghost:hover{background:var(--cocoa);color:var(--cream)}
+.boxcount{background:var(--caramel);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;transition:transform .3s}
+.boxcount.bump{transform:scale(1.5)}
+
+/* STORY (sticky scroll scene) */
+#story{height:520vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;grid-template-columns:1fr 1.1fr;align-items:center}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 68% 52%,#fff7ea 0,transparent 55%);pointer-events:none}
+.copy{position:relative;padding-left:max(4vw,calc((100vw - 1200px)/2));z-index:3;height:60vh}
+.panel{position:absolute;top:50%;left:max(4vw,calc((100vw - 1200px)/2));right:0;transform:translateY(-44%);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.panel.on{opacity:1;transform:translateY(-50%);pointer-events:auto;transition:opacity .6s .2s,transform .9s .2s cubic-bezier(.2,.8,.2,1)}
+.panel h1 span,.panel h2 span{display:inline-block}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--caramel);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:28px;height:2px;background:currentColor}
+.panel h1,.panel h2{font-size:clamp(52px,7vw,112px);text-transform:uppercase}
+.panel p{max-width:380px;margin:22px 0 28px;color:var(--muted);line-height:1.6;font-size:16px}
+.scene{position:relative;height:100vh;perspective:1400px;perspective-origin:50% 40%}
+.rig{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;scale:1.22}
+.layer{position:absolute;transform-style:preserve-3d}
+.disc{width:320px;height:320px;left:-160px;top:-160px}
+.disc .ring{position:absolute;inset:6px;border-radius:50%;background:#8b5427}
+.disc .face{position:absolute;inset:0}
+.half{position:absolute;inset:0;transform-style:preserve-3d}
+.half.l>*{clip-path:polygon(0 0,51% 0,47% 14%,54% 27%,46% 41%,53% 55%,47% 70%,53% 84%,49% 100%,0 100%)}
+.half.r>*{clip-path:polygon(51% 0,100% 0,100% 100%,49% 100%,53% 84%,47% 70%,53% 55%,46% 41%,54% 27%,47% 14%)}
+.slab{width:190px;height:190px;left:-95px;top:-95px}
+.slab .ring{position:absolute;inset:0;border-radius:10px;background:#2a150b}
+.slab .face{position:absolute;inset:0;border-radius:10px;background:linear-gradient(135deg,#5b311b,#3a1e10);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px}
+.slab .face i{border-radius:5px;background:linear-gradient(135deg,#6b3a20,#43230f);box-shadow:inset 2px 2px 3px rgba(255,255,255,.08),inset -2px -2px 4px rgba(0,0,0,.35)}
+.marsh{width:170px;height:170px;left:-85px;top:-85px}
+.marsh .ring{position:absolute;inset:0;border-radius:34px;background:#e9dfd2}
+.marsh .face{position:absolute;inset:0;border-radius:34px;background:radial-gradient(circle at 40% 35%,#fffdf8,#f2e8da 60%,#e2d2bd);transition:none}
+.marsh .toast{position:absolute;inset:0;border-radius:34px;background:radial-gradient(circle at 50% 45%,#c98a4b 0,#a3612c 45%,#6d3a17 80%);opacity:0;mix-blend-mode:multiply}
+.strands{position:absolute;left:50%;top:52%;width:200px;height:240px;margin:-120px 0 0 -100px;pointer-events:none;z-index:2;opacity:0}
+.shadow{position:absolute;left:50%;top:52%;width:380px;height:120px;margin:120px 0 0 -190px;background:radial-gradient(ellipse,rgba(46,26,16,.35),transparent 65%);filter:blur(6px);z-index:0}
+.crumbs{position:absolute;inset:0;pointer-events:none;z-index:1}
+.crumbs i{position:absolute;width:10px;height:8px;background:#c78a4a;border-radius:40% 60% 50% 40%;opacity:0}
+.badge{position:absolute;right:6vw;top:22vh;width:130px;height:130px;z-index:4;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dots{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:5}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(46,26,16,.2);transition:all .4s}
+.dots i.on{background:var(--cocoa);height:26px;border-radius:6px}
+.scrollhint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:5;transition:opacity .4s}
+.scrollhint span{width:1.5px;height:40px;background:linear-gradient(var(--cocoa),transparent);animation:drip 1.6s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* MARQUEE */
+.marquee{background:var(--cocoa);color:var(--cream);padding:22px 0;overflow:hidden;white-space:nowrap;transform:rotate(-1.5deg);margin:-20px -2vw 0;position:relative;z-index:6}
+.marquee div{display:inline-block;animation:mq 28s linear infinite;font-family:Fraunces;font-size:34px;font-weight:800;text-transform:uppercase}
+.marquee b{color:var(--gold);margin:0 26px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section{padding:130px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:56px}
+.head h2{font-size:clamp(46px,6vw,88px);text-transform:uppercase}
+.head p{max-width:360px;color:var(--muted);line-height:1.6}
+
+/* FLAVOURS */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff8ee;border-radius:var(--r);padding:28px;position:relative;transform-style:preserve-3d;transition:transform .2s ease-out,box-shadow .3s;box-shadow:0 1px 0 rgba(46,26,16,.06)}
+.card:hover{box-shadow:0 30px 60px -30px rgba(46,26,16,.45)}
+.card .pic{height:200px;display:grid;place-items:center;transform:translateZ(50px)}
+.card .pic svg{width:180px;height:180px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic svg{transform:rotate(25deg) scale(1.06)}
+.card h3{font-size:30px;margin:8px 0 6px;transform:translateZ(30px)}
+.card p{color:var(--muted);font-size:14px;line-height:1.55;min-height:44px}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.price{font-family:Fraunces;font-weight:800;font-size:22px}
+.add{width:46px;height:46px;border-radius:50%;background:var(--cocoa);color:var(--cream);font-size:22px;display:grid;place-items:center;transition:transform .25s,background .25s}
+.add:hover{transform:rotate(90deg);background:var(--caramel)}
+.tag{position:absolute;top:20px;left:20px;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;background:var(--gold);padding:6px 10px;border-radius:99px}
+
+/* BOX BUILDER */
+#box{background:var(--cocoa);color:var(--cream)}
+#box .head p{color:#c7b29f}
+.builder{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center}
+.boxscene{perspective:1100px;height:480px;display:grid;place-items:center}
+.cbox{position:relative;width:440px;height:300px;transform-style:preserve-3d;transform:rotateX(52deg) rotateZ(-8deg);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.cbox .base{position:absolute;inset:0;background:#f1e4d0;border-radius:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:12px;padding:18px;box-shadow:0 40px 60px rgba(0,0,0,.4)}
+.cbox .wall{position:absolute;background:#e0cdb0;transform-origin:bottom}
+.cbox .w1{left:0;right:0;top:0;height:60px;transform-origin:top;transform:rotateX(90deg);background:#d9c3a2}
+.cbox .w2{left:0;right:0;bottom:0;height:60px;transform-origin:bottom;transform:rotateX(-90deg);background:#c8ae88}
+.cbox .w3{top:0;bottom:0;left:0;width:60px;transform-origin:left;transform:rotateY(-90deg);background:#d3bb97}
+.cbox .w4{top:0;bottom:0;right:0;width:60px;transform-origin:right;transform:rotateY(90deg);background:#cfb590}
+.cbox .lid{position:absolute;inset:0;background:linear-gradient(135deg,#c8833f,#a8662b);border-radius:14px;transform-origin:top;transform:translateZ(60px) rotateX(105deg);transition:transform 1s cubic-bezier(.5,0,.2,1);display:grid;place-items:center;backface-visibility:visible}
+.cbox .lid span{font-family:Fraunces;font-weight:900;font-size:44px;color:var(--cream);opacity:0;transition:opacity .4s .6s}
+.cbox.closed .lid{transform:translateZ(60px) rotateX(0)}
+.cbox.closed .lid span{opacity:1}
+.slot{border-radius:50%;background:radial-gradient(circle,#e4d3ba,#d8c4a6);display:grid;place-items:center;position:relative;box-shadow:inset 0 4px 10px rgba(0,0,0,.15);cursor:pointer}
+.slot svg{width:92%;height:92%;animation:drop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateZ(0) translateY(-140px) scale(1.4);opacity:0}to{transform:none;opacity:1}}
+.slot:hover svg{filter:brightness(.8)}
+.picker{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
+.pick{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 8px 12px;text-align:center;font-size:12px;font-weight:700;transition:all .25s}
+.pick svg{width:56px;height:56px;display:block;margin:0 auto 6px;transition:transform .4s}
+.pick:hover{background:rgba(255,255,255,.14);transform:translateY(-3px)}
+.pick:hover svg{transform:rotate(40deg)}
+.meter{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 22px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--caramel));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#c7b29f}
+.tot b{font-family:Fraunces;font-size:40px;color:var(--cream)}
+.actions{display:flex;gap:12px;margin-top:22px}
+#box .btn{background:var(--cream);color:var(--cocoa)}
+#box .btn:hover{background:var(--gold)}
+#box .btn.ghost{background:transparent;color:var(--cream);border-color:rgba(255,255,255,.35)}
+
+/* ABOUT */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about h2{font-size:clamp(44px,5.5vw,80px);text-transform:uppercase;margin-bottom:26px}
+.about p{color:var(--muted);line-height:1.75;margin-bottom:16px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.stat{border-top:2px solid var(--cocoa);padding-top:14px}
+.stat b{font-family:Fraunces;font-size:44px;font-weight:900;display:block}
+.stat span{font-size:13px;color:var(--muted)}
+.ovenart{aspect-ratio:1;border-radius:32px;background:linear-gradient(160deg,#3b2215,#20110a);position:relative;overflow:hidden;display:grid;place-items:center}
+.ovenart .glow{position:absolute;inset:18% 12% 22%;border-radius:24px;background:radial-gradient(ellipse at 50% 70%,#ffb45c,#c8601f 40%,#4a1d08 80%);animation:flicker 3s ease-in-out infinite;box-shadow:inset 0 0 0 10px #160b05}
+@keyframes flicker{50%{filter:brightness(1.15) saturate(1.1)}}
+.ovenart .tray{position:absolute;left:18%;right:18%;bottom:30%;height:12px;background:#222;border-radius:4px}
+.ovenart .tray svg{position:absolute;bottom:6px;width:64px;height:64px;animation:rise 4s ease-in-out infinite}
+@keyframes rise{50%{transform:translateY(-4px) scale(1.04)}}
+.ovenart .steam{position:absolute;bottom:52%;width:40px;height:80px;border-radius:50%;background:rgba(255,255,255,.15);filter:blur(10px);animation:steam 4s ease-in infinite}
+@keyframes steam{from{transform:translateY(30px) scale(.6);opacity:0}40%{opacity:1}to{transform:translateY(-90px) scale(1.4);opacity:0}}
+
+/* REVIEWS */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.rev{background:#fff8ee;border-radius:var(--r);padding:30px}
+.rev .stars{color:var(--caramel);letter-spacing:3px;margin-bottom:14px}
+.rev p{font-family:Fraunces;font-weight:600;font-size:21px;line-height:1.3;margin-bottom:18px}
+.rev span{font-size:13px;color:var(--muted)}
+
+/* VISIT + ORDER */
+#order{background:var(--cream2)}
+.visit{display:grid;grid-template-columns:1fr 1.15fr;gap:50px}
+.info h2{font-size:clamp(44px,5vw,76px);text-transform:uppercase;margin-bottom:24px}
+.hours{margin:26px 0;border-top:1px solid rgba(46,26,16,.15)}
+.hours div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(46,26,16,.15);font-size:15px}
+.hours .today{font-weight:700;color:var(--caramel)}
+.form{background:#fff8ee;border-radius:28px;padding:38px;box-shadow:0 30px 60px -40px rgba(46,26,16,.5)}
+.form h3{font-size:34px;margin-bottom:6px}
+.form .sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{position:relative;margin-bottom:14px}
+.fld input,.fld select,.fld textarea{width:100%;border:1.5px solid #e2d3bf;background:#fffdf9;border-radius:14px;padding:22px 16px 10px;font:inherit;font-size:15px;color:var(--ink);outline:none;transition:border .25s,box-shadow .25s}
+.fld textarea{min-height:90px;resize:vertical}
+.fld label{position:absolute;left:17px;top:16px;font-size:15px;color:var(--muted);pointer-events:none;transition:all .2s}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--caramel);box-shadow:0 0 0 4px rgba(200,131,63,.15)}
+.fld input:focus+label,.fld input:not(:placeholder-shown)+label,.fld textarea:focus+label,.fld textarea:not(:placeholder-shown)+label,.fld select+label{top:7px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--caramel)}
+.summary{background:var(--cream);border-radius:14px;padding:14px 16px;font-size:14px;margin-bottom:16px;display:flex;justify-content:space-between;gap:10px}
+.form .btn{width:100%;justify-content:center;padding:17px}
+.done{text-align:center;padding:40px 0;display:none}
+.done svg{width:120px;height:120px;animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+.form.sent .done{display:block}.form.sent form{display:none}
+
+footer{background:var(--cocoa);color:var(--cream);padding:80px 0 40px}
+footer .big{font-family:Fraunces;font-weight:900;font-size:clamp(70px,15vw,230px);line-height:.8;letter-spacing:-.04em;text-transform:uppercase;opacity:.95}
+footer .row{display:flex;justify-content:space-between;margin-top:40px;font-size:13px;color:#c7b29f;flex-wrap:wrap;gap:20px}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);background:var(--cocoa);color:var(--cream);padding:14px 22px;border-radius:99px;font-size:14px;font-weight:700;z-index:99;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.toast.show{transform:translate(-50%,0)}
+
+/* PHOTO MODE: real photos replace the drawn cookies once they load */
+.pstack{position:absolute;left:50%;top:52%;width:min(580px,46vw);aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:2;perspective:1200px;display:none}
+.scene.photo .pstack{display:block}
+.pstack .tilt{position:absolute;inset:0;transform-style:preserve-3d}
+.pstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 46px 38px rgba(46,26,16,.32)) drop-shadow(0 10px 12px rgba(46,26,16,.22));will-change:transform,opacity}
+.scene.photo .rig,.scene.photo .strands,.scene.photo .shadow{display:none}
+.card .pic img{width:196px;height:196px;object-fit:contain;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.card:hover .pic img{transform:rotate(25deg) scale(1.06)}
+.slot img{width:96%;height:96%;object-fit:contain;animation:drop .6s cubic-bezier(.3,1.5,.5,1)}
+.pick img{width:60px;height:60px;object-fit:contain;display:block;margin:0 auto 6px;transition:transform .4s}
+.pick:hover img{transform:rotate(40deg)}
+.ovenart .tray img{width:64px;height:64px;object-fit:contain}
+.ovenart .aboutimg{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover}
+.ovenart.photo .glow,.ovenart.photo .tray{display:none}
+.ovenart.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 40%,rgba(255,170,80,.25),transparent 55%);mix-blend-mode:screen;animation:flicker 3s ease-in-out infinite;pointer-events:none}
+.done .donephoto{width:120px;height:120px;object-fit:contain;display:block;margin:0 auto}
+@media (max-width:900px){
+  .links{display:none}
+  .pstack{width:78vw;top:48%}
+  .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .copy{height:42vh;order:1}
+  .scene{height:58vh;order:2}
+  .panel h1,.panel h2{font-size:48px}
+  .panel p{display:none}
+  .rig{scale:.62;top:48%}
+  .strands{scale:.62;top:48%}
+  .shadow{display:none}
+  nav .btn{padding:11px 16px}
+  .badge{width:90px;height:90px;top:auto;bottom:12vh;right:5vw}
+  .grid6,.reviews{grid-template-columns:1fr}
+  .builder,.about,.visit{grid-template-columns:1fr}
+  .cbox{width:320px;height:220px}
+  .boxscene{height:340px}
+  .head{flex-direction:column;align-items:start}
+  .f2{grid-template-columns:1fr}
+  .dots{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a href="#" class="logo">CRUMB<br>CLUB<small>Small-batch bakery</small></a>
+  <div class="links"><a href="#flavours">Flavours</a><a href="#box">Build a box</a><a href="#about">Our story</a><a href="#order">Visit</a></div>
+  <a href="#box" class="btn">My box <span class="boxcount" id="navcount">0</span></a>
+</div></nav>
+
+<!-- SCROLL STORY -->
+<div id="story">
+  <div class="stage">
+    <div class="copy">
+      <div class="panel on" data-i="0"><div class="kicker">Baked this morning</div><h1>Made<br>to melt.</h1><p>Brown-butter dough, rested for 48 hours, baked in small batches so every cookie leaves the oven still soft in the middle.</p><a href="#box" class="btn">Build your box →</a></div>
+      <div class="panel" data-i="1"><div class="kicker">The middle</div><h2>Broken<br>open.</h2><p>Crisp at the edge, gooey at the centre. We pull them early on purpose. That's where the good part lives.</p></div>
+      <div class="panel" data-i="2"><div class="kicker">Layer one</div><h2>Dark<br>chocolate.</h2><p>70% single-origin slabs, chopped by hand, never chips. They pool instead of holding their shape.</p></div>
+      <div class="panel" data-i="3"><div class="kicker">Layer two</div><h2>Toasted to<br>perfection.</h2><p>House-made vanilla marshmallow, torched to order until the outside crackles.</p></div>
+      <div class="panel" data-i="4"><div class="kicker">The S'more Stack</div><h2>One bite.<br>Pure melt.</h2><p>Our signature, $6.50. Available warm every day from 11am, while it lasts.</p><a href="#flavours" class="btn">See every flavour →</a></div>
+    </div>
+    <div class="scene" id="scene">
+      <div class="shadow" id="shadow"></div>
+      <div class="crumbs" id="crumbs"></div>
+      <svg class="strands" id="strands" viewBox="0 0 200 240"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a2e15"/><stop offset="1" stop-color="#3a1d0c"/></linearGradient></defs>
+        <path d="M0 40 C60 52 140 46 200 36 L200 66 C150 70 120 64 112 80 C108 96 100 104 96 92 C92 78 70 70 0 70Z" fill="url(#sg)"/>
+        <path d="M0 112 C70 132 130 140 200 108 L200 134 C150 160 118 166 104 160 C100 180 92 196 86 184 C84 168 60 152 0 140Z" fill="url(#sg)"/>
+        <path d="M0 188 C70 200 130 198 200 184 L200 200 C140 214 60 216 0 206Z" fill="url(#sg)"/>
+        <path d="M10 46 C70 56 130 52 190 42" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M10 120 C70 138 130 144 190 116" stroke="#fff" stroke-opacity=".2" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="96" cy="100" r="7" fill="#3a1d0c"/><circle cx="86" cy="192" r="8" fill="#3a1d0c"/></svg>
+      <div class="rig" id="rig"></div>
+      <div class="pstack" id="pstack"><div class="tilt" id="ptilt"><img id="ps1" src="img/stage1.webp" alt="Brown butter chocolate chunk cookie"><img id="ps2" src="img/stage2.webp" alt="Cookie pulled apart with melted chocolate"><img id="ps4" src="img/stage4.webp" alt="Cookie topped with chocolate and toasted marshmallow"><img id="ps5" src="img/stage5.webp" alt="S'more cookie sandwich"></div></div>
+      <svg class="badge" viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><circle cx="100" cy="100" r="98" fill="#2e1a10"/><text fill="#f5ede1" font-family="Manrope" font-weight="700" font-size="15" letter-spacing="5"><textPath href="#cp">FRESH DAILY · SMALL BATCH · BAKED WARM · </textPath></text><text x="100" y="114" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="40" fill="#e6b46d">48h</text></svg>
+      <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      <div class="scrollhint" id="hint">Scroll<span></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="marquee"><div id="mq"></div></div>
+
+<!-- FLAVOURS -->
+<section id="flavours"><div class="wrap">
+  <div class="head reveal"><h2>The<br>line-up.</h2><p>Six cookies, baked every morning. Hit + to drop one into your box. Each is $4, or $22 for any six.</p></div>
+  <div class="grid6" id="cards"></div>
+</div></section>
+
+<!-- BOX BUILDER -->
+<section id="box"><div class="wrap">
+  <div class="head reveal"><h2>Fill<br>your box.</h2><p>Tap a cookie to add it, tap one in the box to take it out. When all six spots are full, the lid closes.</p></div>
+  <div class="builder">
+    <div class="boxscene" id="boxscene"><div class="cbox" id="cbox">
+      <div class="wall w1"></div><div class="wall w2"></div><div class="wall w3"></div><div class="wall w4"></div>
+      <div class="base" id="slots"></div>
+      <div class="lid"><span>CRUMB CLUB</span></div>
+    </div></div>
+    <div>
+      <div class="tot"><span id="filled">0 of 6 filled</span><span>Box of six <b id="total">$0</b></span></div>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="picker" id="picker"></div>
+      <div class="actions"><a href="#order" class="btn" id="checkout">Order this box →</a><button class="btn ghost" id="surprise">Surprise me</button><button class="btn ghost" id="clear">Clear</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ABOUT -->
+<section id="about"><div class="wrap about">
+  <div class="reveal">
+    <div class="kicker">Our story</div>
+    <h2>Started in a<br>flat kitchen.</h2>
+    <p>Crumb Club began in 2019 with one oven, one recipe and a queue of neighbours at the door. Today we bake in an open kitchen on Market Lane, and you can still watch every tray come out.</p>
+    <p>We don't use mixes or shortcuts. We brown the butter, rest the dough for two days, and bake small batches all day so nothing sits on a shelf.</p>
+    <div class="stats"><div class="stat"><b data-count="180">0</b><span>thousand cookies baked</span></div><div class="stat"><b data-count="48">0</b><span>hours of dough rest</span></div><div class="stat"><b data-count="4.9" data-dec="1">0</b><span>average rating</span></div></div>
+  </div>
+  <div class="ovenart reveal" id="oven"><img class="aboutimg" id="aboutimg" src="img/about.webp" alt="A tray of fresh cookies coming out of the oven" onload="this.parentNode.classList.add('photo')" onerror="this.remove()"><div class="glow"></div><div class="steam" style="left:30%"></div><div class="steam" style="left:55%;animation-delay:1.5s"></div><div class="tray" id="tray"></div></div>
+</div></section>
+
+<!-- REVIEWS -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="head reveal"><h2>Word<br>of mouth.</h2></div>
+  <div class="reviews">
+    <div class="rev reveal"><div class="stars">★★★★★</div><p>"The s'more stack is unreal. I drove 40 minutes for it and I'd do it again."</p><span>Priya K., Google review</span></div>
+    <div class="rev reveal"><div class="stars">★★★★★</div><p>"We order a box every Friday for the office. It's gone by 10am."</p><span>Daniel R., regular</span></div>
+    <div class="rev reveal"><div class="stars">★★★★★</div><p>"Still warm when you pick them up. Crisp edge, soft middle, every time."</p><span>Amira S., Instagram</span></div>
+  </div>
+</div></section>
+
+<!-- VISIT / ORDER -->
+<section id="order"><div class="wrap visit">
+  <div class="info reveal">
+    <div class="kicker">Visit us</div>
+    <h2>Come in<br>warm.</h2>
+    <p style="color:var(--muted);line-height:1.7">14 Market Lane, Old Town<br>hello@crumbclub.example · (555) 019-2044</p>
+    <div class="hours" id="hours"></div>
+    <a href="#" class="btn ghost">Get directions ↗</a>
+  </div>
+  <div class="form reveal" id="formcard">
+    <form id="orderform">
+      <h3>Order for pickup</h3>
+      <p class="sub">We'll text you when your box is out of the oven.</p>
+      <div class="summary"><span id="sumtxt">Your box is empty. <a href="#box" style="text-decoration:underline">Fill it first</a></span><b id="sumprice">$0</b></div>
+      <div class="f2">
+        <div class="fld"><input id="n" placeholder=" " required><label for="n">Your name</label></div>
+        <div class="fld"><input id="p" type="tel" placeholder=" " required><label for="p">Phone</label></div>
+      </div>
+      <div class="f2">
+        <div class="fld"><input id="d" type="date" placeholder=" " required><label for="d" style="top:7px;font-size:11px;font-weight:700;color:var(--caramel)">Pickup day</label></div>
+        <div class="fld"><select id="t"><option>11:00 – 12:00</option><option>12:00 – 14:00</option><option>14:00 – 16:00</option><option>16:00 – 18:00</option></select><label for="t">Pickup time</label></div>
+      </div>
+      <div class="fld"><textarea id="m" placeholder=" "></textarea><label for="m">Gift note or allergies (optional)</label></div>
+      <button class="btn" type="submit">Place pickup order →</button>
+    </form>
+    <div class="done"><img class="donephoto" src="img/stage1.webp" alt="" onerror="this.outerHTML='<svg viewBox=&quot;0 0 400 400&quot; id=&quot;donecookie&quot;></svg>';drawDone()"><h3 style="margin-top:16px">It's in the oven.</h3><p class="sub" id="donemsg" style="margin-top:8px">We'll text you when it's ready.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="big">Crumb<br>Club.</div>
+  <div class="row"><span>© 2026 Crumb Club Bakery</span><span>Instagram · TikTok · Delivery partners</span><span>Concept site by your studio</span></div>
+</div></footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- cookie SVG generator ---------- */
+function rng(seed){return()=>((seed=Math.sin(seed)*10000)-Math.floor(seed))}
+let uid=0;
+function cookieSVG(o={}){
+  const id='c'+(uid++), r=rng(o.seed||7);
+  const base=o.base||['#f0c27f','#d39250','#9c5d27'];
+  const chip=o.chip||'#3b1f10';
+  let chips='';
+  for(let i=0;i<(o.n||13);i++){
+    const a=r()*Math.PI*2, d=Math.sqrt(r())*112, x=200+Math.cos(a)*d, y=200+Math.sin(a)*d, s=10+r()*14;
+    const pts=[0,1,2,3,4].map(k=>{const aa=k/5*Math.PI*2+r();const rr=s*(.6+r()*.5);return (x+Math.cos(aa)*rr).toFixed(1)+','+(y+Math.sin(aa)*rr).toFixed(1)}).join(' ');
+    chips+=`<polygon points="${pts}" fill="${(o.chips2&&i%3==0)?o.chips2:chip}" stroke="${(o.chips2&&i%3==0)?o.chips2:chip}" stroke-width="5" stroke-linejoin="round"/><circle cx="${x-s*.25}" cy="${y-s*.3}" r="${s*.18}" fill="#fff" opacity=".18"/>`;
+  }
+  let cracks='';
+  for(let i=0;i<7;i++){const a=r()*6.28,d=40+r()*90,x=200+Math.cos(a)*d,y=200+Math.sin(a)*d;cracks+=`<path d="M${x} ${y} q${(r()-.5)*30} ${(r()-.5)*30} ${(r()-.5)*50} ${(r()-.5)*50}" stroke="${base[2]}" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`}
+  let salt='';
+  if(o.salt)for(let i=0;i<22;i++){const a=r()*6.28,d=r()*120;salt+=`<rect x="${200+Math.cos(a)*d}" y="${200+Math.sin(a)*d}" width="5" height="5" rx="1" fill="#fff" opacity=".85" transform="rotate(${r()*90} ${200+Math.cos(a)*d} ${200+Math.sin(a)*d})"/>`}
+  return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs>
+    <radialGradient id="${id}g" cx="45%" cy="40%" r="62%"><stop offset="0" stop-color="${base[0]}"/><stop offset=".68" stop-color="${base[1]}"/><stop offset="1" stop-color="${base[2]}"/></radialGradient>
+    <filter id="${id}f"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${o.seed||7}"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter>
+    <filter id="${id}t"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <g filter="url(#${id}f)"><circle cx="200" cy="200" r="168" fill="url(#${id}g)"/></g>
+  <circle cx="200" cy="200" r="160" fill="#000" filter="url(#${id}t)"/>
+  ${cracks}${chips}${salt}
+  ${o.swirl?`<path d="M120 170 C170 120 240 260 290 200 M140 250 C190 220 220 300 270 260" stroke="${o.swirl}" stroke-width="12" fill="none" stroke-linecap="round" opacity=".9"/>`:''}
+  </svg>`;
+}
+
+/* ---------- build 3D rig ---------- */
+const rig=$('#rig');
+const COOKIE=cookieSVG({seed:3,n:19});
+function rings(n,cls,step,colorFn){let h='';for(let i=n;i>=1;i--)h+=`<div class="ring" style="transform:translateZ(${-i*step}px);${colorFn?'background:'+colorFn(i/n):''}"></div>`;return h}
+function cookieDisc(){return rings(10,'',2.4,t=>`hsl(26,${55-t*10}%,${36-t*10}%)`)+`<div class="face">${COOKIE}</div>`}
+rig.innerHTML=`
+ <div class="layer disc" id="bottom"><div class="half l" id="hl">${cookieDisc()}</div><div class="half r" id="hr">${cookieDisc()}</div></div>
+ <div class="layer slab" id="slab">${rings(6,'',2.5)}<div class="face">${'<i></i>'.repeat(9)}</div></div>
+ <div class="layer marsh" id="marsh">${rings(16,'',3,t=>`hsl(32,${30+t*20}%,${88-t*16}%)`)}<div class="face"></div><div class="toast" id="toastLayer"></div></div>
+ <div class="layer disc" id="top">${rings(10,'',2.4,t=>`hsl(26,${55-t*10}%,${36-t*10}%)`)}<div class="face">${cookieSVG({seed:11,n:13})}</div></div>`;
+
+/* real photos: switch the scene over once all four have loaded; drawings stay if any fail */
+const PS=['#ps1','#ps2','#ps4','#ps5'].map(q=>$(q));
+Promise.all(PS.map(i=>i.complete&&i.naturalWidth?1:new Promise((ok,no)=>{i.onload=ok;i.onerror=no}))).then(()=>$('#scene').classList.add('photo'),()=>{});
+const crumbs=$('#crumbs');
+for(let i=0;i<16;i++){const c=document.createElement('i');c.dataset.a=Math.random()*6.28;c.dataset.d=120+Math.random()*160;c.style.transform=`rotate(${Math.random()*90}deg)`;crumbs.appendChild(c)}
+
+let mx=0,my=0,smx=0,smy=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+const story=$('#story'), panels=$$('.panel'), dots=$$('#dots i');
+let stage=0;
+function storyProgress(){const r=story.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))}
+function seg(p,a,b){return ease(clamp((p-a)/(b-a)))}
+
+function frame(t){
+  smx+=(mx-smx)*.06; smy+=(my-smy)*.06;
+  const p=storyProgress();
+  const split=seg(p,.16,.3)*(1-seg(p,.38,.48));
+  const tilt=lerp(14,64,seg(p,.38,.52));
+  const spin=t*.006*(1-seg(p,.12,.3)) + lerp(0,-25,seg(p,.4,.55));
+  const slab=seg(p,.48,.6), marsh=seg(p,.62,.72), toast=seg(p,.7,.8), top=seg(p,.82,.93);
+  const squish=Math.sin(clamp((p-.9)/.06)*Math.PI)*.08;
+  const lift=lerp(0,60,seg(p,.4,.55));
+  rig.style.transform=`translateY(${lift}px) rotateX(${tilt+smy*-10}deg) rotateY(${smx*16}deg) rotateZ(${spin}deg) scaleZ(${1-squish})`;
+  $('#hl').style.transform=`translateX(${-split*90}px) rotateZ(${-split*10}deg)`;
+  $('#hr').style.transform=`translateX(${split*90}px) rotateZ(${split*10}deg)`;
+  const st=$('#strands');st.style.opacity=split>0.05?Math.min(1,split*1.6):0;st.style.transform=`scaleX(${.2+split*.9}) rotate(${smx*-8}deg)`;
+  $('#slab').style.transform=`translateZ(${lerp(900,16,slab)}px) rotateZ(${lerp(40,8,slab)}deg)`;$('#slab').style.opacity=slab>0?1:0;
+  $('#marsh').style.transform=`translateZ(${lerp(1000,64,marsh)}px) rotateZ(${lerp(-30,-4,marsh)}deg) scale(${1+toast*.06})`;$('#marsh').style.opacity=marsh>0?1:0;
+  $('#toastLayer').style.opacity=toast*.85;
+  $('#top').style.transform=`translateZ(${lerp(1100,122,top)}px) rotateZ(${lerp(60,14,top)}deg)`;$('#top').style.opacity=top>0?1:0;
+  $('#shadow').style.transform=`translateY(${lift*.6}px) scale(${1+split*.5},${1+tilt/90})`;
+  // crumbs burst on split
+  $$('#crumbs i').forEach((c,i)=>{const a=+c.dataset.a,d=+c.dataset.d*split;c.style.left=`calc(50% + ${Math.cos(a)*d}px)`;c.style.top=`calc(52% + ${Math.sin(a)*d*.7+split*40}px)`;c.style.opacity=split>.05?split*(1-seg(p,.36,.42)):0});
+  if($('#scene').classList.contains('photo')){
+    const w1=1-seg(p,.12,.2), w2=seg(p,.12,.2)*(1-seg(p,.4,.48)), w4=seg(p,.4,.48)*(1-seg(p,.8,.88)), w5=seg(p,.8,.88);
+    $('#ptilt').style.transform=`translateY(${lift*.5}px) rotateX(${smy*-14+lerp(0,10,seg(p,.4,.55))}deg) rotateY(${smx*18}deg)`;
+    PS[0].style.cssText=`opacity:${w1};transform:rotate(${t*.006%360}deg) scale(${1-.06*(1-w1)})`;
+    PS[1].style.cssText=`opacity:${w2};transform:scale(${.9+split*.14}) rotate(${-4+split*4}deg)`;
+    PS[2].style.cssText=`opacity:${w4};transform:translateY(${(1-seg(p,.4,.5))*-60}px) scale(${1+marsh*.04+toast*.03}) rotate(${lerp(-10,0,seg(p,.4,.55))}deg)`;
+    PS[3].style.cssText=`opacity:${w5};transform:translateY(${(1-top)*-50}px) scale(${1+squish*.6},${1-squish}) rotate(${lerp(8,0,top)}deg)`;
+  }
+  const s=p<.15?0:p<.4?1:p<.6?2:p<.8?3:4;
+  if(s!==stage){stage=s;panels.forEach((el,i)=>el.classList.toggle('on',i===s));dots.forEach((el,i)=>el.classList.toggle('on',i===s))}
+  $('#hint').style.opacity=p>.03?0:1;
+  $('#nav').classList.toggle('solid',scrollY>innerHeight*5);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- marquee ---------- */
+const mqTxt=['Brown butter','Baked at 7am','Sea salt','No mixes','Still warm','48-hour dough','Hand-chopped chocolate'].map(x=>x+'<b>✺</b>').join('');
+$('#mq').innerHTML=mqTxt+mqTxt;
+
+/* ---------- flavours ---------- */
+const FL=[
+ {k:'classic',name:'The Classic',d:'Brown butter, 70% dark chocolate, flaky salt.',o:{seed:3,n:14,salt:true},tag:'Bestseller'},
+ {k:'double',name:'Double Dark',d:'Cocoa dough with milk and dark chocolate chunks.',o:{seed:5,base:['#6b3c22','#4a2614','#2b150a'],chip:'#1a0b04',chips2:'#c9955c'}},
+ {k:'velvet',name:'Red Velvet',d:'Cream-cheese centre with white chocolate.',o:{seed:9,base:['#c4473f','#9a2d28','#6a1a16'],chip:'#fbf1e3'},tag:'New'},
+ {k:'matcha',name:'Matcha White',d:'Ceremonial matcha, white chocolate, toasted sesame.',o:{seed:13,base:['#b8c98a','#8ea45c','#5e7036'],chip:'#fbf3e4'}},
+ {k:'smore',name:"S'more Stack",d:'Two cookies, dark chocolate, torched marshmallow.',o:{seed:17,n:9,swirl:'#fff4e4'},tag:'Signature'},
+ {k:'caramel',name:'Salted Caramel',d:'Burnt caramel swirl, pretzel crunch, sea salt.',o:{seed:21,base:['#e9bf7a','#c88a43','#93571f'],chip:'#b06a26',swirl:'#a35b1c',salt:true}},
+];
+FL.forEach(f=>f.svg=cookieSVG(f.o));
+/* photo looks per flavour, tinted from the real cookie shots; the drawing is the fallback */
+const FX={classic:'',double:'brightness(.62) contrast(1.15) saturate(1.1)',velvet:'hue-rotate(-26deg) saturate(1.75) brightness(.82) contrast(1.05)',matcha:'hue-rotate(42deg) saturate(.72) brightness(1.06)',smore:'',caramel:'sepia(.35) saturate(1.5) brightness(1.1)'};
+const SRC={smore:'img/stage5.webp'};
+function pic(f,shadow=true){return `<img data-k="${f.k}" src="${SRC[f.k]||'img/stage1.webp'}" alt="${f.name}" loading="lazy" style="filter:${FX[f.k]} ${shadow?'drop-shadow(0 14px 14px rgba(46,26,16,.3))':''}">`}
+addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.k){const f=FL.find(x=>x.k===i.dataset.k);if(f)i.outerHTML=f.svg}},true);
+$('#cards').innerHTML=FL.map(f=>`<div class="card reveal" data-k="${f.k}">${f.tag?`<span class="tag">${f.tag}</span>`:''}<div class="pic">${pic(f)}</div><h3>${f.name}</h3><p>${f.d}</p><div class="row"><span class="price">$4.00</span><button class="add" aria-label="Add ${f.name}">+</button></div></div>`).join('');
+$('#picker').innerHTML=FL.map(f=>`<button class="pick" data-k="${f.k}">${pic(f,false)}${f.name}</button>`).join('');
+
+/* tilt */
+$$('.card').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px)`});
+  c.addEventListener('pointerleave',()=>c.style.transform='');
+});
+
+/* ---------- box ---------- */
+let box=[];
+function renderBox(){
+  const slots=[];for(let i=0;i<6;i++){const k=box[i];slots.push(`<div class="slot" data-i="${i}">${k?pic(FL.find(f=>f.k===k)):''}</div>`)}
+  $('#slots').innerHTML=slots.join('');
+  const n=box.length, price=n===6?22:n*4;
+  $('#filled').textContent=`${n} of 6 filled`;$('#total').textContent='$'+price;$('#meter').style.width=n/6*100+'%';
+  $('#navcount').textContent=n;$('#cbox').classList.toggle('closed',n===6);
+  $('#sumtxt').innerHTML=n?box.reduce((a,k)=>{const nm=FL.find(f=>f.k===k).name;a[nm]=(a[nm]||0)+1;return a},{}) && Object.entries(box.reduce((a,k)=>{const nm=FL.find(f=>f.k===k).name;a[nm]=(a[nm]||0)+1;return a},{})).map(([k,v])=>`${v}× ${k}`).join(', '):'Your box is empty. <a href="#box" style="text-decoration:underline">Fill it first</a>';
+  $('#sumprice').textContent='$'+price;
+}
+function add(k){
+  if(box.length>=6){toast('Your box is full. Tap a cookie inside to swap it.');return}
+  box.push(k);renderBox();
+  const nc=$('#navcount');nc.classList.add('bump');setTimeout(()=>nc.classList.remove('bump'),300);
+  toast(box.length===6?'Box full. Lid closed. 🍪':`${FL.find(f=>f.k===k).name} added`);
+}
+$('#slots').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||!box[+s.dataset.i])return;box.splice(+s.dataset.i,1);renderBox()});
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)add(b.dataset.k)});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.add');if(b)add(b.closest('.card').dataset.k)});
+$('#clear').onclick=()=>{box=[];renderBox()};
+$('#surprise').onclick=()=>{box=[];renderBox();let i=0;const iv=setInterval(()=>{box.push(FL[Math.floor(Math.random()*6)].k);renderBox();if(++i>=6){clearInterval(iv);toast('Box full. Lid closed. 🍪')}},180)};
+// box tilt with mouse
+$('#boxscene').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;$('#cbox').style.transform=`rotateX(${52-(e.clientY-r.top)/r.height*10}deg) rotateZ(${-8+x*18}deg)`});
+$('#boxscene').addEventListener('pointerleave',()=>$('#cbox').style.transform='');
+renderBox();
+
+/* ---------- oven tray ---------- */
+$('#tray').innerHTML=[10,40,70].map((l,i)=>`<div style="position:absolute;left:${l}%;bottom:0;width:64px;height:64px;animation:rise 4s ${i*.4}s ease-in-out infinite">${pic(FL[i])}</div>`).join('');
+
+/* ---------- hours ---------- */
+const H=[['Monday','Closed'],['Tuesday','8am – 6pm'],['Wednesday','8am – 6pm'],['Thursday','8am – 8pm'],['Friday','8am – 9pm'],['Saturday','9am – 9pm'],['Sunday','9am – 4pm']];
+const today=(new Date().getDay()+6)%7;
+$('#hours').innerHTML=H.map((h,i)=>`<div class="${i===today?'today':''}"><span>${h[0]}${i===today?' · today':''}</span><span>${h[1]}</span></div>`).join('');
+$('#d').min=new Date().toISOString().slice(0,10);
+
+/* ---------- form ---------- */
+function drawDone(){const d=$('#donecookie');if(d)d.innerHTML=cookieSVG({seed:3,n:14}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}
+$('#orderform').addEventListener('submit',e=>{e.preventDefault();
+  if(!box.length){toast('Add some cookies to your box first');location.hash='#box';return}
+  $('#donemsg').textContent=`Thanks ${$('#n').value.split(' ')[0]}! Your box of ${box.length} will be ready ${$('#t').value}. We'll text ${$('#p').value}.`;
+  $('#formcard').classList.add('sent');
+});
+
+/* ---------- reveal + counters ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3)*.08+'s';io.observe(el)});
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.count,dec=+el.dataset.dec||0;let s=null;const go=t=>{s??=t;const k=clamp((t-s)/1600);el.textContent=(to*ease(k)).toFixed(dec)+(dec?'':'');if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go);co.unobserve(el)}),{threshold:.6});
+$$('[data-count]').forEach(el=>co.observe(el));
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

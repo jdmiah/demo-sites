@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln Coffee — Let Coffee Find Its Form</title>
+<meta name="claude:search" content="Concept website (with real product photos) for a coffee roastery cafe called Kiln Coffee. A twisting ribbon of coffee turns into a stream and pours into a cup as you scroll; visitors layer ingredients into a glass to name and price a drink, browse beans and start a subscription. Cream and espresso palette with classic serif type, like a specialty coffee shop site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe6da;--paper2:#e5d9c9;--bean:#24160f;--bean2:#3d271b;--crema:#c99a62;--copper:#a8673a;--muted:#7b6656;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--paper);color:var(--bean);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:.88;letter-spacing:-.01em}
+em{font-style:italic;color:var(--copper)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{width:min(1220px,92vw);margin:0 auto}
+nav{position:fixed;inset:0 0 auto;z-index:50;padding:22px 0;transition:all .4s}
+nav.solid{background:rgba(239,230,218,.86);backdrop-filter:blur(14px);padding:12px 0;box-shadow:0 1px 0 rgba(36,22,15,.08)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:"Cormorant Garamond";font-weight:600;font-size:26px;letter-spacing:.24em;line-height:1}
+.logo small{display:block;font-family:Manrope;font-size:9px;letter-spacing:.34em;font-weight:700;color:var(--muted);margin-top:3px}
+.links{display:flex;gap:34px;font-size:13px;font-weight:500;letter-spacing:.04em}
+.links a{opacity:.7;transition:opacity .2s}.links a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--bean);color:var(--paper);padding:14px 24px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.04em;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--copper)}
+.btn.ghost{background:transparent;border:1.5px solid currentColor}
+.btn.ghost:hover{background:var(--bean);color:var(--paper)}
+
+#story{height:560vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 62% 45%,#f7f0e6 0,var(--paper) 55%,#e3d5c3 100%)}
+canvas#liquid{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.beans{position:absolute;inset:0;z-index:3;pointer-events:none;perspective:900px}
+.bean{position:absolute;width:46px;height:62px;transform-style:preserve-3d}
+.bean .b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#7a4a2c,#4a2a17 55%,#22120a);box-shadow:inset -4px -6px 10px rgba(0,0,0,.4);animation:tumble var(--d) linear infinite}
+.bean .b::after{content:"";position:absolute;left:46%;top:10%;bottom:10%;width:5px;border-radius:50%;background:#1a0c05;transform:rotate(8deg);box-shadow:1px 0 0 rgba(255,255,255,.12)}
+@keyframes tumble{to{transform:rotateX(360deg) rotateY(720deg)}}
+.copy{position:absolute;left:max(4vw,calc((100vw - 1220px)/2));top:0;bottom:0;width:min(560px,44vw);z-index:5}
+.panel{position:absolute;top:50%;left:0;right:0;opacity:0;transform:translateY(-44%);filter:blur(6px);transition:all .3s;pointer-events:none}
+.panel.on{opacity:1;transform:translateY(-50%);filter:none;pointer-events:auto;transition:opacity .8s .2s,transform 1s .2s cubic-bezier(.2,.8,.2,1),filter .8s .2s}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);margin-bottom:22px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:26px;height:1.5px;background:currentColor}
+.panel h1,.panel h2{font-size:clamp(66px,8.6vw,142px);text-transform:uppercase}
+.panel p{color:var(--muted);line-height:1.7;max-width:380px;margin:26px 0 30px}
+.meta{position:absolute;right:max(4vw,calc((100vw - 1220px)/2));bottom:9vh;z-index:5;display:flex;gap:40px;font-size:12px;color:var(--muted)}
+.meta b{display:block;font-family:"Cormorant Garamond";font-size:34px;color:var(--bean);font-weight:500}
+.vprog{position:absolute;right:30px;top:50%;transform:translateY(-50%);z-index:5;height:140px;width:2px;background:rgba(36,22,15,.15)}
+.vprog i{position:absolute;left:0;right:0;top:0;background:var(--bean);transform-origin:top}
+.hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);z-index:5;transition:opacity .4s}
+
+section{padding:130px 0}
+.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:60px;gap:40px}
+.head h2{font-size:clamp(58px,7.4vw,118px);text-transform:uppercase}
+.head p{max-width:380px;color:var(--muted);line-height:1.7}
+
+/* cup builder */
+#cup{background:var(--bean);color:var(--paper)}
+#cup .head p{color:#b9a48f}
+.cgrid{display:grid;grid-template-columns:1fr 1.1fr;gap:70px;align-items:center}
+.glasswrap{position:relative;height:560px;display:grid;place-items:center}
+.glass{position:relative;width:260px;height:380px;border-radius:12px 12px 70px 70px;border:3px solid rgba(255,255,255,.35);border-top:0;overflow:hidden;background:rgba(255,255,255,.04);box-shadow:inset 10px 0 30px rgba(255,255,255,.06),0 60px 80px -40px rgba(0,0,0,.7)}
+.glass::after{content:"";position:absolute;left:18px;top:20px;width:16px;bottom:60px;border-radius:20px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0));z-index:4}
+.layers{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
+.lay{width:100%;height:0;transition:height .9s cubic-bezier(.3,1.2,.5,1);position:relative}
+.lay::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:inherit;border-radius:50%;filter:blur(3px)}
+.lay span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:rgba(255,255,255,.75);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.lay.light span{color:rgba(36,22,15,.7);text-shadow:none}
+.ice{position:absolute;inset:0;z-index:3;pointer-events:none}
+.ice i{position:absolute;width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12));border:1.5px solid rgba(255,255,255,.5);animation:icein .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes icein{from{transform:translateY(-420px) rotate(60deg)}}
+.handle{position:absolute;right:calc(50% - 175px);top:150px;width:70px;height:130px;border:3px solid rgba(255,255,255,.3);border-left:0;border-radius:0 50px 50px 0}
+.steam{position:absolute;top:70px;left:50%;width:120px;margin-left:-60px;height:110px;opacity:0;transition:opacity .8s}
+.steam.on{opacity:1}
+.steam path{animation:wisp 3s ease-in-out infinite;stroke:rgba(255,255,255,.35)}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+@keyframes wisp{0%{transform:translateY(20px);opacity:0}50%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.fillpct{position:absolute;left:0;top:30px;font-family:"Cormorant Garamond";font-size:84px;line-height:1}
+.fillpct small{display:block;font-family:Manrope;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#b9a48f}
+.drinkname{font-family:"Cormorant Garamond";font-size:64px;line-height:.9;min-height:60px;margin-bottom:8px}
+.drinkname em{color:var(--crema)}
+.desc{color:#b9a48f;margin-bottom:28px;min-height:22px}
+.ings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ing{border:1.5px solid rgba(239,230,218,.16);border-radius:16px;padding:14px;text-align:left;transition:all .2s;position:relative;overflow:hidden}
+.ing:hover{border-color:rgba(239,230,218,.5);transform:translateY(-2px)}
+.ing:active{transform:scale(.97)}
+.ing i{display:block;width:22px;height:22px;border-radius:50%;margin-bottom:10px;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.ing b{display:block;font-size:14px}
+.ing small{font-size:12px;color:#b9a48f}
+.ing:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.cbar{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:24px;border-top:1px solid rgba(239,230,218,.14)}
+.cbar .p{font-family:"Cormorant Garamond";font-size:46px}
+.cbar .btns{display:flex;gap:10px}
+#cup .btn{background:var(--paper);color:var(--bean)}#cup .btn:hover{background:var(--crema)}
+#cup .btn.ghost{background:transparent;color:var(--paper);border-color:rgba(239,230,218,.3)}
+
+/* origins */
+.origins{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.org{background:#f7f1e8;border-radius:26px;padding:30px;transform-style:preserve-3d;transition:transform .2s ease-out,box-shadow .3s;position:relative;overflow:hidden}
+.org:hover{box-shadow:0 40px 70px -40px rgba(36,22,15,.5)}
+.org .bag{height:220px;display:grid;place-items:center;transform:translateZ(40px)}
+.org .bag svg{width:150px;height:200px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.org:hover .bag svg{transform:rotate(-6deg) translateY(-8px)}
+.org small{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.org h3{font-size:44px;margin:6px 0 4px}
+.org .alt{font-size:13px;color:var(--muted);margin-bottom:18px}
+.notes div{display:grid;grid-template-columns:80px 1fr 30px;gap:10px;align-items:center;font-size:12px;margin-bottom:8px}
+.notes i{height:5px;border-radius:5px;background:rgba(36,22,15,.1);overflow:hidden;position:relative}
+.notes i b{position:absolute;inset:0;background:var(--copper);transform-origin:left;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.org.in .notes i b{transform:scaleX(var(--v))}
+.org .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid rgba(36,22,15,.1)}
+.org .foot b{font-family:"Cormorant Garamond";font-size:30px;font-weight:500}
+
+/* about */
+#about{background:var(--paper2)}
+.about{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:center}
+.roaster{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#3d271b,#1c110b);position:relative;overflow:hidden;display:grid;place-items:center}
+.drum{width:62%;height:62%;border-radius:50%;border:2px dashed rgba(201,154,98,.4);animation:spin 18s linear infinite;position:relative}
+.drum i{position:absolute;width:22px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,var(--c),#22120a);left:50%;top:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.roaster .temp{position:absolute;font-family:"Cormorant Garamond";color:var(--crema);font-size:72px;text-align:center;line-height:.9}
+.roaster .temp small{display:block;font-family:Manrope;font-size:11px;letter-spacing:.28em;color:#b9a48f;margin-top:8px}
+.about h2{font-size:clamp(54px,6.4vw,104px);text-transform:uppercase;margin-bottom:28px}
+.about p{color:var(--muted);line-height:1.8;font-size:17px;margin-bottom:16px}
+.tl{margin-top:30px;border-left:1.5px solid rgba(36,22,15,.2);padding-left:24px}
+.tl div{position:relative;padding-bottom:18px}
+.tl div::before{content:"";position:absolute;left:-30px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--copper);box-shadow:0 0 0 4px var(--paper2)}
+.tl b{font-family:"Cormorant Garamond";font-size:24px;font-weight:600;margin-right:10px}
+.tl span{color:var(--muted);font-size:14px}
+
+/* subscribe + visit */
+.sgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:50px}
+.sub{background:#f7f1e8;border-radius:30px;padding:42px}
+.sub h3{font-size:56px;text-transform:uppercase}
+.sub .s{color:var(--muted);margin:10px 0 26px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.plan{border:1.5px solid rgba(36,22,15,.14);border-radius:18px;padding:18px 16px;text-align:left;transition:all .25s}
+.plan b{font-family:"Cormorant Garamond";font-size:28px;font-weight:500;display:block}
+.plan small{color:var(--muted);font-size:12px}
+.plan.on{background:var(--bean);color:var(--paper);border-color:var(--bean)}
+.plan.on small{color:#b9a48f}
+.seg{display:flex;background:var(--paper2);border-radius:99px;padding:5px;margin-bottom:14px}
+.seg button{flex:1;padding:11px 0;border-radius:99px;font-size:13px;font-weight:700;transition:all .25s}
+.seg button.on{background:var(--bean);color:var(--paper)}
+.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+.inp{width:100%;border:1.5px solid rgba(36,22,15,.14);background:#fffcf7;border-radius:14px;padding:15px 16px;font:inherit;font-size:15px;outline:none;transition:all .2s}
+.inp:focus{border-color:var(--copper);box-shadow:0 0 0 4px rgba(168,103,58,.14)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 16px}
+.total b{font-family:"Cormorant Garamond";font-size:48px;font-weight:500}
+.sub .btn{width:100%;justify-content:center;padding:18px}
+.sub.sent form{display:none}.sub .ok{display:none;text-align:center;padding:40px 0}.sub.sent .ok{display:block;animation:fade .6s}
+@keyframes fade{from{opacity:0;transform:translateY(16px)}}
+.visit h2{font-size:clamp(54px,6vw,92px);text-transform:uppercase;margin-bottom:26px}
+.visit .ln{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(36,22,15,.12);font-size:15px}
+.visit .ln.today{color:var(--copper);font-weight:700}
+.mapcard{margin-top:28px;border-radius:22px;height:180px;background:#e3d6c4;position:relative;overflow:hidden}
+.mapcard svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:58%;top:44%;width:18px;height:18px;border-radius:50% 50% 50% 0;background:var(--bean);transform:rotate(-45deg);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(-45deg) translate(3px,-3px)}}
+
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:50px}
+.menu h4{font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.menu div p{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(36,22,15,.1);font-size:15px}
+.menu div p span:first-child{font-family:"Cormorant Garamond";font-size:22px;font-weight:500}
+
+footer{background:var(--bean);color:var(--paper);padding:90px 0 40px;overflow:hidden}
+footer .big{font-family:"Cormorant Garamond";font-weight:500;font-size:clamp(100px,20vw,320px);line-height:.8;letter-spacing:.06em}
+footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:40px;font-size:13px;color:#b9a48f}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);background:var(--bean);color:var(--paper);padding:14px 22px;border-radius:99px;font-size:14px;font-weight:700;z-index:99;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.toast.show{transform:translate(-50%,0)}
+/* PHOTO MODE: real photos replace the drawn liquid once they load */
+.photos{position:absolute;inset:0;z-index:2;pointer-events:none;display:none}
+.stage.photo .photos{display:block}
+.stage.photo canvas#liquid{display:none}
+.photos img{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity,clip-path;max-width:none}
+#pRibbon{filter:drop-shadow(0 30px 30px rgba(36,22,15,.25))}
+#pCup{filter:drop-shadow(0 34px 30px rgba(36,22,15,.28))}
+.stage.photo .bean .b{background:url(img/bean.webp) center/contain no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 8px 8px rgba(36,22,15,.3));animation-name:tumble2}
+.stage.photo .bean .b::after{display:none}
+@keyframes tumble2{0%{transform:rotate(0) scaleX(1)}50%{transform:rotate(180deg) scaleX(.5)}100%{transform:rotate(360deg) scaleX(1)}}
+.bagp{display:none;position:relative;height:210px;aspect-ratio:594/1000;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.bagphotos .bagp{display:block}.bagphotos .org .bag svg{display:none}
+.org:hover .bagp{transform:rotate(-6deg) translateY(-8px)}
+.bagp img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 18px rgba(36,22,15,.28))}
+.bagp .tint{position:absolute;inset:0;-webkit-mask:url(img/bag.webp) center/100% 100% no-repeat;mask:url(img/bag.webp) center/100% 100% no-repeat;mix-blend-mode:multiply}
+.bagp .lab{position:absolute;left:14.6%;right:15%;top:26%;bottom:18%;background:#f7f1e8;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:inset 0 0 0 1px rgba(36,22,15,.06)}
+.bagp .lab b{font-family:"Cormorant Garamond";font-weight:600;font-size:22px;letter-spacing:.2em;color:#24160f;line-height:1}
+.bagp .lab span{font-size:8px;letter-spacing:.18em;font-weight:700;color:#7b6656;text-align:center}
+.bagp .lab em{display:block;width:26px;height:1.5px;background:var(--c)}
+.beanphotos .drum i{background:url(img/bean.webp) center/contain no-repeat;border-radius:0;width:30px;height:30px}
+@media(max-width:900px){
+  .links,.meta,.vprog{display:none}
+  nav .btn{display:none}
+  .copy{width:auto;right:4vw;top:auto;height:40vh}
+  .panel h1,.panel h2{font-size:58px}.panel p{display:none}
+  .cgrid,.about,.sgrid,.origins,.menu{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:start}
+  .ings{grid-template-columns:repeat(2,1fr)}
+  .glasswrap{height:460px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a href="#" class="logo">KILN<small>COFFEE ROASTERS</small></a>
+  <div class="links"><a href="#cup">Fill your cup</a><a href="#origins">Beans</a><a href="#menu">Menu</a><a href="#about">Roastery</a><a href="#subscribe">Subscribe</a></div>
+  <a href="#cup" class="btn">Order ahead</a>
+</div></nav>
+
+<div id="story"><div class="stage" id="stage">
+  <canvas id="liquid"></canvas>
+  <div class="photos" id="photos"><img id="pRibbon" src="img/stage1.webp" alt="A ribbon of coffee and milk swirling in mid-air"><img id="pStream" src="img/stage2.webp" alt="Espresso pouring with falling beans"><img id="pCup" src="img/stage3.webp" alt="Cream ceramic cup of coffee with latte art"></div>
+  <div class="beans" id="beans"></div>
+  <div class="copy">
+    <div class="panel on"><div class="eyebrow">Kiln Coffee Roasters</div><h1>Let coffee<br><em>find its</em><br>form.</h1><p>Small-lot beans, roasted on Tuesdays in our own roastery, and brewed slowly at the bar every morning.</p><a href="#cup" class="btn">Fill your cup →</a></div>
+    <div class="panel"><div class="eyebrow">Chapter one</div><h2>From<br><em>bean</em><br>to body.</h2><p>Every lot is roasted in small batches of 12 kg, then rested for five days so the flavour settles before it reaches your cup.</p></div>
+    <div class="panel"><div class="eyebrow">Chapter two</div><h2>The<br><em>transfor-</em><br>mation.</h2><p>Nine bars of pressure, 28 seconds, 18 grams in. Our baristas dial in the grinder every morning, by taste.</p></div>
+    <div class="panel"><div class="eyebrow">Chapter three</div><h2>The<br><em>finish.</em></h2><p>Poured into hand-thrown ceramics from a potter down the road. Sit in, or take it with you.</p><a href="#cup" class="btn">Make yours →</a></div>
+  </div>
+  <div class="meta"><div><b>12 kg</b>small-batch roasts</div><div><b>5 days</b>rested before brewing</div><div><b>6</b>origins on rotation</div></div>
+  <div class="vprog"><i id="vp"></i></div>
+  <div class="hint" id="hint">Scroll</div>
+</div></div>
+
+<section id="cup"><div class="wrap">
+  <div class="head reveal"><h2>Fill<br><em>your cup.</em></h2><p>Tap ingredients to pour them into the glass. We'll name what you've made, and you can order it ahead for pickup.</p></div>
+  <div class="cgrid">
+    <div class="glasswrap reveal">
+      <div class="fillpct"><span id="pct">0</span>%<small>filled</small></div>
+      <svg class="steam" id="steam" viewBox="0 0 120 110"><path d="M30 100 C10 70 50 60 30 30" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M60 100 C40 70 80 60 60 20" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M90 100 C70 70 110 60 90 30" fill="none" stroke-width="4" stroke-linecap="round"/></svg>
+      <div class="handle"></div>
+      <div class="glass"><div class="layers" id="layers"></div><div class="ice" id="ice"></div></div>
+    </div>
+    <div class="reveal">
+      <div class="drinkname" id="dname">An empty <em>glass.</em></div>
+      <div class="desc" id="ddesc">Start with a shot of espresso or some cold brew.</div>
+      <div class="ings" id="ings"></div>
+      <div class="cbar"><div class="p" id="cprice">$0.00</div><div class="btns"><button class="btn ghost" id="undo">Undo</button><button class="btn ghost" id="empty">Empty</button><button class="btn" id="orderdrink">Order ahead →</button></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="origins"><div class="wrap">
+  <div class="head reveal"><h2>On the<br><em>shelf.</em></h2><p>Three origins we're roasting this season. Every bag is roasted to order and shipped within 48 hours.</p></div>
+  <div class="origins" id="orgs"></div>
+</div></section>
+
+<section id="menu" style="padding-top:0"><div class="wrap">
+  <div class="head reveal"><h2>At the<br><em>bar.</em></h2><p>Oat, almond or whole milk at no extra cost. Decaf on request.</p></div>
+  <div class="menu reveal">
+    <div><h4>Espresso</h4><p><span>Espresso</span><span>3.0</span></p><p><span>Cortado</span><span>3.6</span></p><p><span>Flat White</span><span>4.0</span></p><p><span>Cappuccino</span><span>4.0</span></p><p><span>Latte</span><span>4.2</span></p></div>
+    <div><h4>Slow bar</h4><p><span>V60 pour-over</span><span>5.0</span></p><p><span>Batch brew</span><span>3.2</span></p><p><span>Cold brew</span><span>4.5</span></p><p><span>Espresso tonic</span><span>4.8</span></p><p><span>Tasting flight</span><span>9.0</span></p></div>
+    <div><h4>From the kitchen</h4><p><span>Cardamom bun</span><span>3.8</span></p><p><span>Sourdough toast</span><span>5.5</span></p><p><span>Banana bread</span><span>3.5</span></p><p><span>Granola bowl</span><span>7.0</span></p><p><span>Almond croissant</span><span>4.2</span></p></div>
+  </div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div class="reveal">
+    <div class="eyebrow">The roastery</div>
+    <h2>Roasted<br><em>next door.</em></h2>
+    <p>Kiln started in 2018 in an old pottery studio. The kiln is gone, and a 15-kilo roaster stands in its place, ten steps from the espresso machine.</p>
+    <p>We buy directly from three farms we've visited, pay above Fair Trade prices, and publish what we pay on every bag.</p>
+    <div class="tl"><div><b>2018</b><span>First roast, in a borrowed garage</span></div><div><b>2020</b><span>The pottery studio becomes our café</span></div><div><b>2023</b><span>Direct trade with three partner farms</span></div><div><b>2026</b><span>Subscriptions ship nationwide</span></div></div>
+  </div>
+  <div class="roaster reveal"><div class="drum" id="drum"></div><div class="temp"><span id="temp">200</span>°C<small>ROASTING NOW</small></div></div>
+</div></section>
+
+<section id="subscribe"><div class="wrap sgrid">
+  <div class="sub reveal" id="subcard">
+    <form id="sform">
+      <h3>Never run <em>out.</em></h3>
+      <p class="s">Fresh beans on your doorstep. Skip, pause or cancel any time.</p>
+      <span class="lbl">How often</span>
+      <div class="plans" id="plans"><button type="button" class="plan" data-f="1" data-n="Weekly"><b>Weekly</b><small>For daily drinkers</small></button><button type="button" class="plan on" data-f=".55" data-n="Every 2 weeks"><b>2 weeks</b><small>Most popular</small></button><button type="button" class="plan" data-f=".27" data-n="Monthly"><b>Monthly</b><small>A weekend treat</small></button></div>
+      <span class="lbl">Bag size</span>
+      <div class="seg" id="size"><button type="button" data-p="14" class="on">250g · $14</button><button type="button" data-p="24">500g · $24</button><button type="button" data-p="42">1kg · $42</button></div>
+      <span class="lbl">Grind</span>
+      <div class="seg" id="grind"><button type="button" class="on">Whole bean</button><button type="button">Espresso</button><button type="button">Filter</button><button type="button">French press</button></div>
+      <div class="row2" style="margin-top:18px"><input class="inp" id="sname" placeholder="Name" required><input class="inp" id="semail" type="email" placeholder="Email" required></div>
+      <div class="total"><span style="color:var(--muted);font-size:14px" id="sfreq">Every 2 weeks · per delivery</span><b id="sprice">$14</b></div>
+      <button class="btn" type="submit">Start subscription →</button>
+    </form>
+    <div class="ok"><h3>Welcome <em>in.</em></h3><p class="s" id="okmsg" style="margin-top:14px"></p></div>
+  </div>
+  <div class="visit reveal">
+    <div class="eyebrow">Visit the café</div>
+    <h2>Come by<br><em>slowly.</em></h2>
+    <p style="color:var(--muted);line-height:1.7;margin-bottom:20px">3 Potter's Yard, Riverside<br>hello@kiln.example · (555) 016-3380</p>
+    <div id="hrs"></div>
+    <div class="mapcard"><svg viewBox="0 0 400 180" preserveAspectRatio="none"><path d="M0 120 C100 100 160 150 400 90" stroke="#cdbba3" stroke-width="22" fill="none"/><path d="M220 0 L250 180 M0 50 L400 70 M90 0 L60 180" stroke="#efe6da" stroke-width="8"/><path d="M0 120 C100 100 160 150 400 90" stroke="#9fb7c4" stroke-width="14" fill="none" opacity=".6"/></svg><div class="pin"></div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><div class="big">KILN</div><div class="row"><span>© 2026 Kiln Coffee Roasters</span><span>Instagram · Newsletter · Wholesale</span><span>Concept site by your studio</span></div></div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,seg=(p,a,b)=>clamp((p-a)/(b-a));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* ---------- liquid canvas ---------- */
+const cv=$('#liquid'),ctx=cv.getContext('2d');let W,H,DPR;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+size();addEventListener('resize',size);
+let mx=0,my=0,smx=0,smy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const story=$('#story'),panels=$$('.copy .panel');let stage=-1;
+const drops=[...Array(26)].map(()=>({a:Math.random()*6.28,r:.6+Math.random()*.8,s:.3+Math.random(),z:Math.random(),y:Math.random()}));
+
+function centerline(t,time,m,cx,cy,cupY){
+  // swirl
+  const th=t*Math.PI*3.2+time*.0007;
+  const R=(150*Math.pow(Math.sin(Math.PI*clamp(t*1.05)),.8)+30)*(W<700?.55:1);
+  const hh=W<700?.24:.36;const sx=cx+Math.sin(th)*R+smx*40*(1-t), sy=cy-H*hh+t*H*hh*2+Math.cos(th)*24;
+  // stream
+  const top=-40, bot=cupY;
+  const tx=cx+Math.sin(t*9+time*.003)*3*(1-t*.5), ty=top+t*(bot-top);
+  return [lerp(sx,tx,m),lerp(sy,ty,m),th];
+}
+function frame(time){
+  smx+=(mx-smx)*.05;smy+=(my-smy)*.05;
+  const r=story.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
+  const m=ease(seg(p,.3,.55));        // swirl -> stream
+  const cupIn=ease(seg(p,.5,.66));    // cup rises
+  const fill=seg(p,.62,.92);          // coffee level
+  const streamOut=seg(p,.9,.98);      // stream stops
+  if($('#stage').classList.contains('photo')){photoFrame(time,p,m,cupIn,fill,streamOut);beansAndUi(p);requestAnimationFrame(frame);return}
+  ctx.clearRect(0,0,W,H);
+  const cx=W<700?W*.5:W*.64, cy=W<700?H*.34:H*.5;
+  const cupW=W<700?170:250, cupH=cupW*.78, cupYTop=lerp(H+60,H*.56,cupIn);
+  const surfY=cupYTop+cupH*(1-lerp(.1,.82,fill))*.92;
+  // --- cup back + saucer
+  if(cupIn>0){
+    ctx.save();
+    ctx.fillStyle='rgba(36,22,15,.18)';ctx.beginPath();ctx.ellipse(cx,cupYTop+cupH+22,cupW*1.05,cupW*.16,0,0,7);ctx.fill();
+    const sg=ctx.createLinearGradient(cx-cupW,0,cx+cupW,0);sg.addColorStop(0,'#d9cdbd');sg.addColorStop(.5,'#fbf7f1');sg.addColorStop(1,'#cbbca8');
+    ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(cx,cupYTop+cupH+10,cupW*1.0,cupW*.15,0,0,7);ctx.fill();
+    // handle
+    ctx.strokeStyle='#e8ded1';ctx.lineWidth=cupW*.09;ctx.beginPath();ctx.ellipse(cx+cupW*.55,cupYTop+cupH*.42,cupW*.2,cupH*.24,0,-1.4,1.4);ctx.stroke();
+    // body
+    const bg=ctx.createLinearGradient(cx-cupW/2,0,cx+cupW/2,0);bg.addColorStop(0,'#cfc2b0');bg.addColorStop(.35,'#fbf8f3');bg.addColorStop(.7,'#efe7dc');bg.addColorStop(1,'#bfae98');
+    ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(cx-cupW/2,cupYTop);ctx.bezierCurveTo(cx-cupW/2,cupYTop+cupH*.9,cx-cupW*.3,cupYTop+cupH,cx,cupYTop+cupH);ctx.bezierCurveTo(cx+cupW*.3,cupYTop+cupH,cx+cupW/2,cupYTop+cupH*.9,cx+cupW/2,cupYTop);ctx.closePath();ctx.fill();
+    // opening
+    ctx.fillStyle='#d8ccbb';ctx.beginPath();ctx.ellipse(cx,cupYTop,cupW/2,cupW*.13,0,0,7);ctx.fill();
+    {const ig=ctx.createLinearGradient(0,cupYTop-cupW*.12,0,cupYTop+cupW*.12);ig.addColorStop(0,'#8c7a66');ig.addColorStop(1,'#d9ccba');ctx.fillStyle=ig;ctx.beginPath();ctx.ellipse(cx,cupYTop+3,cupW/2-6,cupW*.12-3,0,0,7);ctx.fill();}
+    // coffee surface
+    if(fill>0){const k=lerp(.5,.97,ease(fill));const sw=(cupW/2-6)*k,sh=(cupW*.12-3)*k;const sy2=lerp(cupYTop+cupW*.075,cupYTop+4,ease(fill));
+      ctx.save();ctx.beginPath();ctx.ellipse(cx,cupYTop+3,cupW/2-6,cupW*.12-3,0,0,7);ctx.clip();
+      const cg=ctx.createRadialGradient(cx-sw*.2,sy2-sh*.3,2,cx,sy2,sw);cg.addColorStop(0,'#d7a46a');cg.addColorStop(.45,'#9a5b2c');cg.addColorStop(1,'#3a1d0e');
+      ctx.fillStyle=cg;ctx.beginPath();ctx.ellipse(cx,sy2,sw,sh,0,0,7);ctx.fill();
+      // ripples
+      for(let i=0;i<3;i++){const rp=((time*.0012+i/3)%1);ctx.strokeStyle=`rgba(255,230,190,${.35*(1-rp)*(1-streamOut)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,sy2,sw*rp*.9,sh*rp*.9,0,0,7);ctx.stroke()}
+      // latte-ish crema swirl
+      ctx.strokeStyle=`rgba(240,214,175,${fill*.6})`;ctx.lineWidth=3;ctx.beginPath();for(let a=0;a<12;a+=.2){const rr=a/12*sw*.6;ctx.lineTo(cx+Math.cos(a+time*.0005)*rr,sy2+Math.sin(a+time*.0005)*rr*(sh/sw))}ctx.stroke();
+      ctx.restore();
+      window.__surf=sy2;
+    }
+    ctx.restore();
+  }
+  // --- ribbon
+  const streamTarget=fill>0?(window.__surf||cupYTop):cupYTop+cupH*.5;
+  const N=140;const pts=[];
+  const t0=m>0.98?streamOut:0;
+  for(let i=0;i<=N;i++){const t=lerp(t0,1,i/N);pts.push(centerline(t,time,m,cx,cy,cupIn>0?streamTarget:H+80))}
+  const showRibbon=!(streamOut>=1);
+  if(showRibbon){
+    for(let i=0;i<N;i++){
+      const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
+      const t=i/N, tw=t*Math.PI*5+time*.0016;
+      const swirlW=(50*Math.pow(Math.sin(Math.PI*t),.6)+6)*(W<700?.6:1);
+      const streamW=9+(1-t)*2;
+      const w=lerp(swirlW*(.22+.78*Math.abs(Math.cos(tw))),streamW,m);
+      const front=Math.cos(tw)>0;
+      const nrm=j=>{const a=pts[Math.max(0,j-1)],b=pts[Math.min(N,j+1)];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[-dy/L,dx/L]};const [nx,ny]=nrm(i),[nx2,ny2]=nrm(i+1);const tw2=(i+1)/N*Math.PI*5+time*.0016;const w2=lerp(((50*Math.pow(Math.sin(Math.PI*(i+1)/N),.6)+6)*(W<700?.6:1))*(.22+.78*Math.abs(Math.cos(tw2))),9+(1-(i+1)/N)*2,m);
+      const light=lerp(front?62:32,46,m)+Math.sin(tw)*8*(1-m);
+      ctx.fillStyle=`hsl(${lerp(28,24,m)},${lerp(58,62,m)}%,${light*.72}%)`;
+      ctx.beginPath();ctx.moveTo(x1+nx*w,y1+ny*w);ctx.lineTo(x2+nx2*w2,y2+ny2*w2);ctx.lineTo(x2-nx2*w2,y2-ny2*w2);ctx.lineTo(x1-nx*w,y1-ny*w);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.8;ctx.lineJoin='round';ctx.stroke();
+      if(front||m>.5){ctx.strokeStyle=`rgba(255,236,205,${lerp(.35,.28,m)})`;ctx.lineWidth=lerp(2.2,1.6,m);ctx.beginPath();ctx.moveTo(x1+nx*w*.45,y1+ny*w*.45);ctx.lineTo(x2+nx2*w2*.45,y2+ny2*w2*.45);ctx.stroke()}
+    }
+  }
+  // droplets orbiting in swirl, splashing in stream
+  drops.forEach((d,i)=>{
+    const a=d.a+time*.0006*d.s;const R=lerp(220*d.r,40*d.r,m);
+    let x=cx+Math.cos(a)*R+smx*60*d.z,y=cy+Math.sin(a*1.3)*H*.3*d.r*(1-m)+lerp(0,(d.y-.5)*H*.6,m);
+    if(m>.6){y=((d.y*H+time*.25*d.s)%(H*.9));x=cx+(d.z-.5)*120*(1-fill)}
+    const s=lerp(3+d.z*6,2+d.z*3,m)*(1-streamOut);if(s<=.2)return;
+    const g=ctx.createRadialGradient(x-s*.3,y-s*.3,0,x,y,s);g.addColorStop(0,'#e6b47c');g.addColorStop(1,'#5a2e15');
+    ctx.fillStyle=g;ctx.globalAlpha=(1-fill*.8)*(.5+d.z*.5)*(m>.6?1-cupIn:1);ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.fill();ctx.globalAlpha=1;
+  });
+  // cup front rim highlight (over stream base)
+  if(cupIn>0){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cupYTop,cupW/2,cupW*.13,0,.15,Math.PI-.15);ctx.stroke()}
+
+  beansAndUi(p);
+  requestAnimationFrame(frame);
+}
+function beansAndUi(p){
+  beanEls.forEach((b,i)=>{const d=b._d;const fall=ease(seg(p,.22,.5));
+    const x=lerp(d.x,d.x+(d.x>.5?.2:-.2),fall)*W+smx*d.z*80, y=d.y*H+fall*H*(0.9+d.z*.6)-smy*d.z*40 - p*200*d.z;
+    b.style.transform=`translate3d(${x}px,${y}px,${d.z*200-100}px) scale(${.6+d.z*.8})`;b.style.opacity=1-seg(p,.4,.55)});
+
+  const s=p<.2?0:p<.42?1:p<.62?2:3;
+  if(s!==stage){stage=s;panels.forEach((e,i)=>e.classList.toggle('on',i===s))}
+  $('#vp').style.height=p*100+'%';$('.meta').style.opacity=1-seg(p,.4,.5);$('#hint').style.opacity=p>.02?0:1;
+  $('#nav').classList.toggle('solid',scrollY>story.offsetHeight-innerHeight);
+}
+/* real-photo version of the story: ribbon swirls, turns into an espresso stream, the cup rises to meet it */
+const pR=$('#pRibbon'),pS=$('#pStream'),pC=$('#pCup');
+function photoFrame(time,p,m,cupIn,fill,streamOut){
+  const W=innerWidth,H=innerHeight,mob=W<700,cx=mob?W*.5:W*.64;
+  const rh=mob?H*.5:H*.86, rw=rh*465/1000;
+  pR.style.width=rw+'px';
+  pR.style.opacity=1-seg(p,.3,.5);
+  pR.style.transform=`translate(${cx-rw/2+smx*30}px,${(mob?H*.04:H*.07)+Math.sin(time*.0012)*10-seg(p,.25,.5)*80}px) rotate(${smx*8+Math.sin(time*.0008)*2}deg) scale(${1-seg(p,.3,.5)*.15})`;
+  const cw=mob?Math.min(W*.5,230):Math.min(400,W*.28), ch=cw*1000/786;
+  const cupTopFinal=mob?H*.6-ch:Math.min(H*.4,H-ch-H*.03);
+  const cupTop=lerp(H+40,cupTopFinal,cupIn), surfY=cupTop+ch*.47;
+  const bump=Math.sin(clamp((p-.62)/.06)*Math.PI)*.03;
+  pC.style.width=cw+'px';pC.style.opacity=cupIn>0?1:0;
+  pC.style.transform=`translate(${cx-cw*.47}px,${cupTop}px) rotate(${smx*-3}deg) scale(${1+bump},${1-bump})`;
+  const sh=H*1.08, sw=sh*265/1000;
+  const target=cupIn>0?lerp(H+30,surfY+4,cupIn):H+30;
+  const reveal=seg(p,.34,.52);
+  pS.style.width=sw+'px';pS.style.opacity=seg(p,.32,.4)*(streamOut<1?1:0);
+  pS.style.transform=`translate(${cx-sw*.485}px,${target-sh}px)`;
+  pS.style.clipPath=`inset(${streamOut*100}% 0 ${(1-reveal)*100}% 0)`;
+}
+const beanEls=[...Array(11)].map((_,i)=>{const el=document.createElement('div');el.className='bean';el._d={x:.36+Math.random()*.6,y:.08+Math.random()*.8,z:Math.random()};el.innerHTML=`<div class="b" style="--d:${6+Math.random()*8}s;animation-delay:-${Math.random()*8}s"></div>`;$('#beans').appendChild(el);return el});
+{const PH=[pR,pS,pC];Promise.all(PH.map(i=>i.complete&&i.naturalWidth?1:new Promise((ok,no)=>{i.onload=ok;i.onerror=no}))).then(()=>$('#stage').classList.add('photo'),()=>{})}
+requestAnimationFrame(frame);
+
+/* ---------- fill your cup ---------- */
+const ING=[
+ {k:'esp',n:'Espresso shot',v:14,c:'#3b1d0c',p:1.4,l:'Espresso'},
+ {k:'water',n:'Hot water',v:40,c:'#7a4a28',p:.4,l:'Water',mix:1},
+ {k:'milk',n:'Steamed milk',v:30,c:'#efe2cc',p:.8,l:'Milk',light:1},
+ {k:'oat',n:'Oat milk',v:30,c:'#e3d0ac',p:.9,l:'Oat milk',light:1},
+ {k:'foam',n:'Milk foam',v:14,c:'#fbf7ef',p:.3,l:'Foam',light:1},
+ {k:'cold',n:'Cold brew',v:40,c:'#4a2612',p:2.2,l:'Cold brew'},
+ {k:'caramel',n:'Caramel',v:6,c:'#b8742b',p:.6,l:'Caramel'},
+ {k:'vanilla',n:'Vanilla syrup',v:6,c:'#e8cf96',p:.6,l:'Vanilla',light:1},
+ {k:'ice',n:'Ice',v:0,c:'#cfe3ea',p:0,l:'Ice'},
+];
+let glass=[],ice=false;
+$('#ings').innerHTML=ING.map(i=>`<button class="ing" data-k="${i.k}"><i style="background:${i.c}"></i><b>${i.n}</b><small>${i.v?'+'+i.v+'%':'Over ice'}${i.p?' · $'+i.p.toFixed(2):''}</small></button>`).join('');
+const vol=()=>glass.reduce((a,k)=>a+ING.find(i=>i.k===k).v,0);
+function nameDrink(){
+  const c=k=>glass.filter(x=>x===k).length;const e=c('esp'),milk=c('milk')+c('oat'),foam=c('foam'),w=c('water'),cb=c('cold'),car=c('caramel'),van=c('vanilla');
+  let n='',d='';
+  if(!glass.length)return['An empty <em>glass.</em>','Start with a shot of espresso or some cold brew.'];
+  if(cb){n=milk?'Cold brew <em>latte</em>':'Cold <em>brew</em>';d='Steeped for 18 hours. Smooth and low in acidity.'}
+  else if(e&&!milk&&!foam&&!w){n=e>=2?'<em>Doppio</em>':'<em>Espresso</em>';d=`${e} shot${e>1?'s':''}, pulled at 9 bar.`}
+  else if(e&&w&&!milk){n='<em>Americano</em>';d='Espresso, opened up with hot water.'}
+  else if(e&&milk&&foam>=milk){n='<em>Cappuccino</em>';d='Equal parts espresso, milk and foam.'}
+  else if(e&&milk===1&&!foam){n=e>=2?'Flat <em>white</em>':'<em>Cortado</em>';d='Short, strong and silky.'}
+  else if(e&&milk){n='<em>Latte</em>';d='Espresso with plenty of steamed milk.'}
+  else if(!e&&(milk||foam)){n='Warm <em>milk</em>';d='Add a shot to make it coffee.'}
+  else{n='House <em>special</em>';d='Something of your own.'}
+  if(c('oat')&&!cb)n='Oat '+n;
+  if(car)n='Caramel '+n;else if(van)n='Vanilla '+n;
+  if(ice)n='Iced '+n;
+  return[n,d];
+}
+function renderGlass(){
+  const groups=[];glass.forEach(k=>{const last=groups[groups.length-1];if(last&&last.k===k)last.n++;else groups.push({k,n:1})});
+  const L=$('#layers');
+  // keep existing nodes for smooth animation
+  while(L.children.length>groups.length)L.lastChild.remove();
+  groups.forEach((g,i)=>{const ing=ING.find(x=>x.k===g.k);if(!ing.v)return;let el=L.children[i];
+    if(!el||el.dataset.k!==g.k){const nel=document.createElement('div');nel.className='lay'+(ing.light?' light':'');nel.dataset.k=g.k;nel.style.background=ing.c;nel.innerHTML=`<span></span>`;if(el)L.replaceChild(nel,el);else L.appendChild(nel);el=nel;requestAnimationFrame(()=>requestAnimationFrame(()=>el.style.height=ing.v*g.n+'%'))}
+    else el.style.height=ing.v*g.n+'%';
+    el.querySelector('span').textContent=ing.l+(g.n>1?' ×'+g.n:'')});
+  // remove ice groups from layer list (ice has v=0)
+  [...L.children].forEach(c=>{if(c.dataset.k==='ice')c.remove()});
+  const v=vol();$('#pct').textContent=Math.min(100,v);
+  const [n,d]=nameDrink();$('#dname').innerHTML=n;$('#ddesc').textContent=d;
+  const pr=glass.reduce((a,k)=>a+ING.find(i=>i.k===k).p,0)+(glass.length?1.2:0);$('#cprice').textContent='$'+pr.toFixed(2);
+  $$('.ing').forEach(b=>{const ing=ING.find(i=>i.k===b.dataset.k);b.disabled=ing.k==='ice'?ice:v+ing.v>100});
+  $('#steam').classList.toggle('on',!ice&&glass.some(k=>['esp','water','milk','oat'].includes(k))&&!glass.includes('cold'));
+  $('#ice').innerHTML=ice?[...Array(5)].map((_,i)=>`<i style="left:${20+(i%3)*70}px;bottom:${40+Math.floor(i/3)*70+(i%2)*20}px;transform:rotate(${i*17}deg);animation-delay:${i*.08}s"></i>`).join(''):'';
+}
+$('#ings').addEventListener('click',e=>{const b=e.target.closest('.ing');if(!b||b.disabled)return;const k=b.dataset.k;if(k==='ice'){ice=true;glass.push('ice')}else glass.push(k);renderGlass()});
+$('#undo').onclick=()=>{const k=glass.pop();if(k==='ice')ice=false;renderGlass()};
+$('#empty').onclick=()=>{glass=[];ice=false;$('#layers').innerHTML='';renderGlass()};
+$('#orderdrink').onclick=()=>{if(!glass.length)return toast('Pour something first');toast(`${$('#dname').textContent} added. Ready for pickup in about 6 minutes.`)};
+renderGlass();
+
+/* ---------- origins ---------- */
+const ORG=[
+ {o:'Ethiopia',n:'Guji Hambela',alt:'2,100 m · washed · heirloom',c:['#d9a35b','#8c4f22'],notes:[['Jasmine',.8],['Peach',.7],['Body',.35],['Acidity',.85]],p:19,roast:'Light'},
+ {o:'Colombia',n:'Huila Pink',alt:'1,800 m · honey · pink bourbon',c:['#c97a7a','#7a2e3a'],notes:[['Red fruit',.75],['Panela',.6],['Body',.55],['Acidity',.65]],p:17,roast:'Medium'},
+ {o:'Brazil',n:'Cerrado Mineiro',alt:'1,150 m · natural · yellow catuaí',c:['#8a6a4a','#3d271b'],notes:[['Chocolate',.9],['Hazelnut',.7],['Body',.85],['Acidity',.3]],p:15,roast:'Medium-dark'}];
+$('#orgs').innerHTML=ORG.map((o,i)=>`<div class="org reveal"><div class="bag"><div class="bagp" style="--c:${o.c[0]}"><img src="img/bag.webp" alt="${o.n} coffee bag" loading="lazy"><i class="tint" style="background:${o.c[0]};opacity:${i==2?.75:.42}"></i><div class="lab"><b>KILN</b><em></em><span>${o.o.toUpperCase()}</span><span>${o.roast.toUpperCase()} ROAST</span></div></div><svg viewBox="0 0 150 200"><defs><linearGradient id="bg${i}" x1="0" x2="1"><stop offset="0" stop-color="${o.c[1]}"/><stop offset=".45" stop-color="${o.c[0]}"/><stop offset="1" stop-color="${o.c[1]}"/></linearGradient></defs><path d="M20 30 L130 30 L140 190 L10 190Z" fill="url(#bg${i})"/><path d="M20 30 L30 12 L120 12 L130 30Z" fill="${o.c[1]}"/><rect x="34" y="80" width="82" height="70" rx="6" fill="#f7f1e8"/><text x="75" y="105" text-anchor="middle" font-family="Cormorant Garamond" font-size="16" font-weight="600" letter-spacing="3" fill="#24160f">KILN</text><text x="75" y="124" text-anchor="middle" font-family="Manrope" font-size="7" letter-spacing="1.5" fill="#7b6656">${o.o.toUpperCase()}</text><text x="75" y="138" text-anchor="middle" font-family="Manrope" font-size="6" fill="#7b6656">${o.roast.toUpperCase()} ROAST</text><path d="M24 40 L30 186" stroke="#fff" stroke-opacity=".18" stroke-width="6"/></svg></div>
+ <small>${o.o}</small><h3>${o.n}</h3><div class="alt">${o.alt}</div>
+ <div class="notes">${o.notes.map(n=>`<div><span>${n[0]}</span><i><b style="--v:${n[1]}"></b></i><span>${Math.round(n[1]*10)}</span></div>`).join('')}</div>
+ <div class="foot"><b>$${o.p} <small style="font-family:Manrope;font-size:12px;color:var(--muted)">/ 250g</small></b><button class="btn" data-add="${o.n}" style="padding:11px 18px">Add bag</button></div></div>`).join('');
+$('#orgs').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)toast(`${b.dataset.add} (250g) added to your bag`)});
+$$('.org').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*12}deg) rotateX(${-y*12}deg) translateY(-6px)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+
+/* ---------- photo bags & beans: switch only once the photos have loaded ---------- */
+{const b=new Image();b.onload=()=>document.body.classList.add('bagphotos');b.src='img/bag.webp';const n=new Image();n.onload=()=>document.body.classList.add('beanphotos');n.src='img/bean.webp'}
+/* ---------- roaster drum ---------- */
+$('#drum').innerHTML=[...Array(18)].map((_,i)=>{const a=i/18*6.28,r=30+((i*37)%40);return `<i style="--c:${['#7a4a2c','#8a5a34','#5a3420'][i%3]};transform:translate(${Math.cos(a)*r*2-11}px,${Math.sin(a)*r*2-15}px) rotate(${i*40}deg)"></i>`}).join('');
+setInterval(()=>{$('#temp').textContent=196+Math.round(Math.random()*8)},1400);
+
+/* ---------- subscription ---------- */
+let sub={f:.55,fn:'Every 2 weeks',p:14};
+function subPrice(){$('#sprice').textContent='$'+sub.p;$('#sfreq').textContent=`${sub.fn} · per delivery · free shipping`}
+$('#plans').addEventListener('click',e=>{const b=e.target.closest('.plan');if(!b)return;$$('.plan').forEach(x=>x.classList.toggle('on',x===b));sub.fn=b.dataset.n;subPrice()});
+['#size','#grind'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.p)sub.p=+b.dataset.p;subPrice()}));
+$('#sform').addEventListener('submit',e=>{e.preventDefault();$('#okmsg').textContent=`Thanks ${$('#sname').value.split(' ')[0]}. Your first ${$('#size .on').textContent.split(' ·')[0]} bag (${$('#grind .on').textContent.toLowerCase()}) ships this Tuesday, then ${sub.fn.toLowerCase()}. Confirmation sent to ${$('#semail').value}.`;$('#subcard').classList.add('sent')});
+subPrice();
+
+/* ---------- hours ---------- */
+const HR=[['Mon – Fri','7am – 5pm'],['Saturday','8am – 5pm'],['Sunday','9am – 3pm']];const dd=new Date().getDay();const ti=dd===0?2:dd===6?1:0;
+$('#hrs').innerHTML=HR.map((h,i)=>`<div class="ln ${i===ti?'today':''}"><span>${h[0]}${i===ti?' · today':''}</span><span>${h[1]}</span></div>`).join('');
+
+/* ---------- reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%3)*.08+'s';io.observe(el)});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

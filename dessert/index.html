@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice — Waffle &amp; Dessert Bar</title>
+<meta name="claude:search" content="Concept website for a waffle and dessert bar called Lattice. Scrolling assembles a plated waffle with gelato, a chocolate pour and berries in 3D; visitors build their own plate with live pricing, browse the menu and book a table. Oat and espresso tones with elegant serif type, like a dessert cafe landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--oat:#f3ece2;--oat2:#e9dfd1;--esp:#2b1a12;--esp2:#4b2f22;--berry:#b8434a;--gold:#d9a04f;--muted:#7d6a5e;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--oat);color:var(--esp);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.serif,h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:.9;letter-spacing:-.01em}
+em{font-style:italic;color:var(--berry)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{width:min(1220px,92vw);margin:0 auto}
+nav{position:fixed;inset:0 0 auto;z-index:50;padding:20px 0;transition:all .4s}
+nav.solid{background:rgba(243,236,226,.85);backdrop-filter:blur(14px);padding:12px 0;box-shadow:0 1px 0 rgba(43,26,18,.08)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:"Instrument Serif";font-size:34px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:34px;font-size:14px;font-weight:500}
+.links a{opacity:.75;transition:opacity .2s}.links a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--esp);color:var(--oat);padding:14px 24px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--berry)}
+.btn.ghost{background:transparent;border:1.5px solid currentColor}
+.btn.ghost:hover{background:var(--esp);color:var(--oat)}
+.cart{position:relative}
+.cart b{position:absolute;top:-6px;right:-6px;background:var(--berry);color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;transition:transform .3s}
+.cart b.bump{transform:scale(1.5)}
+
+#story{height:540vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.bgword{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Instrument Serif";font-size:34vw;color:rgba(43,26,18,.035);white-space:nowrap;pointer-events:none;transition:transform .2s linear}
+.copy{position:absolute;left:max(4vw,calc((100vw - 1220px)/2));top:0;bottom:0;width:min(520px,42vw);z-index:5}
+.panel{position:absolute;top:50%;left:0;right:0;opacity:0;transform:translateY(-44%);transition:opacity .25s,transform .25s;pointer-events:none}
+.panel.on{opacity:1;transform:translateY(-50%);pointer-events:auto;transition:opacity .7s .2s,transform 1s .2s cubic-bezier(.2,.8,.2,1)}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.panel h1,.panel h2{font-size:clamp(64px,8.6vw,138px)}
+.panel p{color:var(--muted);line-height:1.65;max-width:360px;margin:24px 0 30px}
+.side{position:absolute;right:max(4vw,calc((100vw - 1220px)/2));top:50%;transform:translateY(-50%);width:230px;z-index:5;text-align:left}
+.side .step{opacity:0;transform:translateX(20px);transition:all .6s;position:absolute;top:0}
+.side .step.on{opacity:1;transform:none}
+.side small{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.side h4{font-family:"Instrument Serif";font-weight:400;font-size:28px;margin:6px 0}
+.side p{font-size:13px;color:var(--muted);line-height:1.6}
+.progress{position:absolute;right:max(4vw,calc((100vw - 1220px)/2));bottom:8vh;display:flex;gap:8px;z-index:5;align-items:center;font-size:12px;font-weight:700}
+.progress i{width:34px;height:2px;background:rgba(43,26,18,.18);position:relative;overflow:hidden}
+.progress i b{position:absolute;inset:0;background:var(--esp);transform-origin:left;transform:scaleX(0)}
+.scene{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 35%}
+.rig{position:absolute;left:54%;top:54%;transform-style:preserve-3d}
+.L{position:absolute;transform-style:preserve-3d}
+.plate{width:600px;height:600px;left:-300px;top:-300px}
+.plate .ring{position:absolute;inset:0;border-radius:50%;background:#d8d0c5}
+.plate .face{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fbf8f3 0 52%,#efe8de 56%,#fffdf9 62%,#f1eae0 75%,#e7ddd0 100%);box-shadow:inset 0 0 0 2px #fff}
+.waffle{width:330px;height:330px;left:-165px;top:-165px}
+.waffle .ring{position:absolute;inset:4px;border-radius:46px;background:#a8641f}
+.waffle .face{position:absolute;inset:0}
+.bb{position:absolute;transform-style:preserve-3d}
+.scoop{width:270px;height:270px;left:-135px;top:-235px}
+.stream{position:absolute;left:54%;top:0;width:60px;margin-left:-30px;z-index:4;pointer-events:none}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:4}
+.dust i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9);opacity:0}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);z-index:5;transition:opacity .4s}
+
+section{padding:130px 0}
+.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:60px;gap:40px}
+.head h2{font-size:clamp(54px,7vw,110px)}
+.head p{max-width:380px;color:var(--muted);line-height:1.65}
+
+/* builder */
+#build{background:var(--esp);color:var(--oat)}
+#build .head p{color:#bfa999}
+.bgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px}
+.preview{background:radial-gradient(circle at 50% 40%,#5b3b2b,#2b1a12 70%);border-radius:32px;aspect-ratio:1/1;position:relative;overflow:hidden;display:grid;place-items:center}
+.preview svg{width:92%;height:92%}
+.preview .pricepill{position:absolute;top:22px;right:22px;background:var(--oat);color:var(--esp);border-radius:99px;padding:10px 18px;font-weight:800}
+.preview .name{position:absolute;left:28px;bottom:24px;font-family:"Instrument Serif";font-size:40px;font-style:italic}
+.opt h4{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#bfa999;margin:26px 0 12px;display:flex;justify-content:space-between}
+.opt h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1.5px solid rgba(243,236,226,.22);border-radius:99px;padding:10px 16px;font-size:14px;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip:hover{border-color:var(--oat)}
+.chip.on{background:var(--oat);color:var(--esp);border-color:var(--oat)}
+.chip small{opacity:.6;font-weight:500}
+.order{margin-top:32px;display:flex;gap:12px;align-items:center}
+#build .btn{background:var(--oat);color:var(--esp)}
+#build .btn:hover{background:var(--gold)}
+.cartlist{margin-top:26px;border-top:1px solid rgba(243,236,226,.15);font-size:14px}
+.cartlist div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(243,236,226,.1);animation:slide .4s}
+@keyframes slide{from{opacity:0;transform:translateX(-10px)}}
+.cartlist div button{opacity:.5;margin-left:12px}.cartlist div button:hover{opacity:1}
+
+/* menu */
+.tabs{display:flex;gap:6px;background:var(--oat2);padding:6px;border-radius:99px;width:max-content;margin-bottom:46px;position:relative}
+.tabs button{padding:12px 24px;border-radius:99px;font-weight:700;font-size:14px;position:relative;z-index:1;transition:color .3s}
+.tabs button.on{color:var(--oat)}
+.tabs .pill{position:absolute;top:6px;bottom:6px;background:var(--esp);border-radius:99px;transition:all .45s cubic-bezier(.3,1.3,.5,1)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:4px 70px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:baseline;padding:20px 0;border-bottom:1px solid rgba(43,26,18,.12);animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.item h3{font-size:30px}
+.item .dots{border-bottom:1.5px dotted rgba(43,26,18,.3);transform:translateY(-6px)}
+.item .pr{font-weight:800}
+.item p{grid-column:1/-1;color:var(--muted);font-size:14px;margin-top:-6px}
+.item .new{font-size:10px;font-weight:800;letter-spacing:.14em;background:var(--berry);color:#fff;padding:3px 8px;border-radius:99px;vertical-align:middle;margin-left:8px;font-family:Manrope}
+
+/* about */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.gridart{aspect-ratio:4/5;border-radius:200px 200px 28px 28px;overflow:hidden;position:relative;background:#c98a3c}
+.gridart svg{position:absolute;inset:-20%;width:140%;height:140%}
+.gridart .lbl{position:absolute;left:24px;bottom:24px;right:24px;background:rgba(243,236,226,.92);border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(6px)}
+.about h2{font-size:clamp(50px,6vw,96px);margin-bottom:28px}
+.about p{color:var(--muted);line-height:1.75;margin-bottom:16px;font-size:17px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
+.facts div{border-left:2px solid var(--berry);padding-left:16px}
+.facts b{font-family:"Instrument Serif";font-size:48px;font-weight:400;display:block;line-height:1}
+.facts span{font-size:13px;color:var(--muted)}
+
+/* booking */
+#visit{background:var(--oat2)}
+.vgrid{display:grid;grid-template-columns:1fr 1.2fr;gap:56px}
+.vinfo h2{font-size:clamp(50px,6vw,90px);margin-bottom:26px}
+.vinfo .line{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid rgba(43,26,18,.12)}
+.vinfo .line small{width:90px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:800;padding-top:3px}
+.vinfo .line div{line-height:1.6}
+.open{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-top:20px}
+.open i{width:9px;height:9px;border-radius:50%;background:#3aa76d;box-shadow:0 0 0 0 rgba(58,167,109,.6);animation:pulse 1.8s infinite}
+.open.closed i{background:#c0392b;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(58,167,109,0)}}
+.book{background:var(--oat);border-radius:30px;padding:40px;box-shadow:0 40px 70px -50px rgba(43,26,18,.6)}
+.book h3{font-size:46px}
+.book .sub{color:var(--muted);margin:6px 0 26px;font-size:14px}
+.lbl2{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px;display:block}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{border:1.5px solid rgba(43,26,18,.14);border-radius:14px;padding:10px 0;text-align:center;font-size:12px;transition:all .2s}
+.day b{display:block;font-size:20px;font-family:"Instrument Serif";font-weight:400}
+.day.on{background:var(--esp);color:var(--oat);border-color:var(--esp)}
+.day:disabled{opacity:.35;cursor:not-allowed}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times .chip{border-color:rgba(43,26,18,.16);font-size:13px;padding:9px 14px}
+.times .chip.on{background:var(--esp);color:var(--oat);border-color:var(--esp)}
+.party{display:flex;align-items:center;gap:18px}
+.party button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(43,26,18,.2);font-size:20px;transition:all .2s}
+.party button:hover{background:var(--esp);color:var(--oat)}
+.party b{font-family:"Instrument Serif";font-size:40px;font-weight:400;min-width:30px;text-align:center}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.inp{width:100%;border:1.5px solid rgba(43,26,18,.14);background:#fffcf7;border-radius:14px;padding:15px 16px;font:inherit;font-size:15px;outline:none;transition:border .2s,box-shadow .2s}
+.inp:focus{border-color:var(--berry);box-shadow:0 0 0 4px rgba(184,67,74,.12)}
+.book .btn{width:100%;justify-content:center;margin-top:20px;padding:18px}
+.confirm{display:none;text-align:center;padding:30px 0}
+.book.sent form{display:none}.book.sent .confirm{display:block;animation:rise .6s}
+.ticket{border:1.5px dashed rgba(43,26,18,.3);border-radius:18px;padding:20px;margin:22px auto 0;max-width:340px;text-align:left;font-size:14px;line-height:1.9}
+
+footer{background:var(--esp);color:var(--oat);padding:90px 0 40px;overflow:hidden}
+footer .big{font-family:"Instrument Serif";font-size:clamp(90px,19vw,300px);line-height:.8;letter-spacing:-.02em}
+footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:40px;font-size:13px;color:#bfa999}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);background:var(--esp);color:var(--oat);padding:14px 22px;border-radius:99px;font-size:14px;font-weight:700;z-index:99;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.toast.show{transform:translate(-50%,0)}
+/* PHOTO MODE: real photos replace the drawn plate once they load */
+.pstack{position:absolute;left:54%;top:54%;width:min(560px,38vw);aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:3;perspective:1200px;display:none}
+.scene.photo .pstack{display:block}
+.scene.photo .rig{display:none}
+.pstack .tilt{position:absolute;inset:0;transform-style:preserve-3d}
+.pstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;filter:drop-shadow(0 50px 40px rgba(43,26,18,.28)) drop-shadow(0 12px 14px rgba(43,26,18,.2));will-change:transform,opacity}
+.gridart .gphoto{position:absolute;left:-60%;top:-30%;width:220%;height:auto;max-width:none;will-change:transform}
+.gridart.photo #gsvg{display:none}
+@media(max-width:900px){
+  .links,.side,.progress{display:none}
+  .pstack{left:50%;top:36%;width:78vw}
+  .copy{width:auto;right:4vw;top:auto;height:38vh}
+  .panel h1,.panel h2{font-size:56px}.panel p{display:none}
+  .rig{left:50%;top:34%;scale:.6}.stream{left:50%}
+  .bgrid,.about,.vgrid,.menu{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:start}
+  .days{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a href="#" class="logo"><svg viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="7" fill="#d9a04f"/><path d="M11 3v24M19 3v24M3 11h24M3 19h24" stroke="#a8641f" stroke-width="2.4"/></svg>Lattice</a>
+  <div class="links"><a href="#build">Build a plate</a><a href="#menu">Menu</a><a href="#about">Story</a><a href="#visit">Visit</a></div>
+  <div style="display:flex;gap:12px;align-items:center"><a href="#build" class="btn ghost cart" style="padding:12px 18px">Order<b id="cartn">0</b></a><a href="#visit" class="btn">Book a table</a></div>
+</div></nav>
+
+<div id="story"><div class="stage">
+  <div class="bgword" id="bgword">lattice</div>
+  <div class="scene" id="scene">
+    <svg class="stream" id="stream" viewBox="0 0 60 600" preserveAspectRatio="none"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#2a130a"/><stop offset=".4" stop-color="#5a2c15"/><stop offset=".55" stop-color="#7a4022"/><stop offset="1" stop-color="#2a130a"/></linearGradient></defs><path id="streamPath" fill="url(#st)" d=""/><path id="streamHi" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" d=""/></svg>
+    <div class="rig" id="rig"></div>
+    <div class="pstack" id="pstack"><div class="tilt" id="ptilt"><img id="ps1" src="img/stage1.webp" alt="Golden Liège waffle"><img id="ps2" src="img/stage2.webp" alt="Waffle with a scoop of vanilla gelato"><img id="ps3" src="img/stage3.webp" alt="Warm chocolate poured over the gelato"><img id="ps4" src="img/stage4.webp" alt="The Lattice Signature with berries and hazelnuts"></div></div>
+    <div class="dust" id="dust"></div>
+  </div>
+  <div class="copy">
+    <div class="panel on"><div class="eyebrow">Lattice · Waffle &amp; dessert bar</div><h1>Golden<br><em>by design.</em></h1><p>Liège-style waffles made to order from a brioche dough with pearl sugar that caramelises on the iron.</p><a href="#build" class="btn">Build your plate →</a></div>
+    <div class="panel"><div class="eyebrow">Step two</div><h2>Cold<br><em>meets warm.</em></h2><p>A scoop of house-churned gelato straight onto the hot waffle. Vanilla bean, pistachio or dark chocolate.</p></div>
+    <div class="panel"><div class="eyebrow">Step three</div><h2>The slow<br><em>pour.</em></h2><p>Warm Belgian chocolate, poured at the table so it sets as it meets the ice cream.</p></div>
+    <div class="panel"><div class="eyebrow">Step four</div><h2>The final<br><em>crunch.</em></h2><p>Fresh berries, toasted hazelnuts, a snow of icing sugar. Every plate finished by hand.</p></div>
+    <div class="panel"><div class="eyebrow">The Lattice Signature · $14</div><h2>Come sit<br><em>with us.</em></h2><p>Open late, every night but Monday. Walk in or book a table.</p><a href="#visit" class="btn">Book a table →</a></div>
+  </div>
+  <div class="side" id="side">
+    <div class="step on"><small>01 / Base</small><h4>Brioche waffle</h4><p>Dough rests overnight, baked to order at 190°C.</p></div>
+    <div class="step"><small>02 / Scoop</small><h4>Vanilla gelato</h4><p>Madagascan vanilla, churned every morning.</p></div>
+    <div class="step"><small>03 / Sauce</small><h4>70% chocolate</h4><p>Callebaut, tempered and served warm.</p></div>
+    <div class="step"><small>04 / Finish</small><h4>Berries &amp; nuts</h4><p>Seasonal fruit, toasted Piedmont hazelnuts.</p></div>
+    <div class="step"><small>Served</small><h4>$14 · 520 kcal</h4><p>Gluten-free waffle available on request.</p></div>
+  </div>
+  <div class="progress" id="prog"><span>01</span><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><span>05</span></div>
+  <div class="hint" id="hint">Scroll to build it</div>
+</div></div>
+
+<section id="build"><div class="wrap">
+  <div class="head reveal"><h2>Build your<br><em>own plate.</em></h2><p>Pick a base, stack your scoops, choose a sauce and toppings. Your plate updates as you go, and the price is live.</p></div>
+  <div class="bgrid">
+    <div class="preview reveal"><svg id="pv" viewBox="0 0 500 500"></svg><div class="pricepill" id="pp">$9.00</div><div class="name" id="pname">Your plate</div></div>
+    <div class="opt reveal">
+      <h4>Base</h4><div class="chips" data-g="base"></div>
+      <h4>Scoops <span>up to 3</span></h4><div class="chips" data-g="scoops"></div>
+      <h4>Sauce</h4><div class="chips" data-g="sauce"></div>
+      <h4>Toppings</h4><div class="chips" data-g="tops"></div>
+      <div class="order"><button class="btn" id="addcart">Add to order →</button><button class="btn ghost" id="rand" style="color:var(--oat)">Chef's pick</button></div>
+      <div class="cartlist" id="cartlist"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="menu"><div class="wrap">
+  <div class="head reveal"><h2>The<br><em>menu.</em></h2><p>Everything is made in-house, from the waffle dough to the gelato. The menu changes with the seasons.</p></div>
+  <div class="tabs reveal" id="tabs"><div class="pill" id="pill"></div><button class="on" data-t="0">Waffles</button><button data-t="1">Sundaes</button><button data-t="2">Drinks</button></div>
+  <div class="menu" id="menulist"></div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div class="gridart reveal" id="gridart"><img class="gphoto" id="gphoto" src="img/stage1.webp" alt="Close-up of a caramelised Liège waffle" onload="this.parentNode.classList.add('photo')" onerror="this.remove()"><svg id="gsvg" viewBox="0 0 400 500"></svg><div class="lbl"><span class="serif" style="font-size:24px">Est. 2021</span><span style="font-size:13px;color:var(--muted)">Riverside Arcade</span></div></div>
+  <div class="reveal">
+    <div class="eyebrow">Our story</div>
+    <h2>Two irons,<br><em>one idea.</em></h2>
+    <p>Lattice started with two cast-iron waffle irons at a weekend market and one idea: dessert should be made in front of you, not pulled from a fridge.</p>
+    <p>Now we're a 40-seat dessert bar in the Riverside Arcade. The waffle dough rests overnight, the gelato is churned every morning, and the chocolate is poured warm at your table.</p>
+    <div class="facts"><div><b data-c="62000">0</b><span>waffles served last year</span></div><div><b data-c="11">0</b><span>gelato flavours, made daily</span></div><div><b data-c="40">0</b><span>seats, plus a sunny terrace</span></div><div><b>Late</b><span>open until 11pm Fri &amp; Sat</span></div></div>
+  </div>
+</div></section>
+
+<section id="visit"><div class="wrap vgrid">
+  <div class="vinfo reveal">
+    <div class="eyebrow">Visit</div>
+    <h2>Find a<br><em>seat.</em></h2>
+    <div class="line"><small>Where</small><div>Unit 7, Riverside Arcade<br>Harbour Street, Old Town</div></div>
+    <div class="line"><small>Hours</small><div>Tue–Thu 12pm – 10pm<br>Fri–Sat 12pm – 11pm<br>Sun 11am – 9pm · Mon closed</div></div>
+    <div class="line"><small>Contact</small><div>hello@lattice.example<br>(555) 014-7720</div></div>
+    <div class="open" id="open"><i></i><span></span></div>
+  </div>
+  <div class="book reveal" id="book">
+    <form id="bform">
+      <h3>Book a <em>table</em></h3>
+      <p class="sub">Tables are held for 15 minutes. Groups of 9+ please call us.</p>
+      <span class="lbl2">Day</span><div class="days" id="days"></div>
+      <span class="lbl2">Time</span><div class="times" id="times"></div>
+      <span class="lbl2">Guests</span><div class="party"><button type="button" id="minus">−</button><b id="guests">2</b><button type="button" id="plus">+</button></div>
+      <div class="f2"><input class="inp" id="bn" placeholder="Name" required><input class="inp" id="bp" placeholder="Phone" type="tel" required></div>
+      <input class="inp" id="bnote" placeholder="Occasion? Birthday, date night… (optional)" style="margin-top:12px">
+      <button class="btn" type="submit">Confirm booking →</button>
+    </form>
+    <div class="confirm"><h3>See you <em>soon.</em></h3><p class="sub" style="margin-top:10px">We've saved your table. A confirmation text is on its way.</p><div class="ticket" id="ticket"></div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><div class="big">Lattice<em style="color:var(--gold)">.</em></div><div class="row"><span>© 2026 Lattice Dessert Bar</span><span>Instagram · TikTok · Deliveroo</span><span>Concept site by your studio</span></div></div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const back=t=>{const c=1.6;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+
+/* ---------- artwork ---------- */
+function waffleFace(){
+  let cells='';const n=5,pad=30,sz=(330-pad*2)/n;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const x=pad+i*sz+6,y=pad+j*sz+6,w=sz-12;
+    cells+=`<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="7" fill="url(#pk)"/><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${w-4}" rx="6" fill="none" stroke="#6b3a12" stroke-opacity=".35" stroke-width="2"/>`;
+  }
+  let sugar='';for(let i=0;i<26;i++){const x=30+Math.random()*270,y=30+Math.random()*270;sugar+=`<circle cx="${x}" cy="${y}" r="${2+Math.random()*2.5}" fill="#f7d79a" opacity=".85"/>`}
+  return `<svg viewBox="0 0 330 330"><defs>
+    <radialGradient id="wg" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f3c370"/><stop offset=".6" stop-color="#d89340"/><stop offset="1" stop-color="#a8641f"/></radialGradient>
+    <linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a4c18"/><stop offset=".5" stop-color="#b7722e"/><stop offset="1" stop-color="#e4a85a"/></linearGradient>
+    <filter id="wn"><feTurbulence baseFrequency=".8" numOctaves="2"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .16"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <rect x="2" y="2" width="326" height="326" rx="48" fill="url(#wg)"/>${cells}
+  <rect x="2" y="2" width="326" height="326" rx="48" fill="#000" filter="url(#wn)"/>${sugar}
+  <g id="drizzle" fill="none" stroke="#3a1a0b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path class="dz" d="M40 70 L120 40 L70 140 L200 50 L110 200 L280 70 L170 260 L300 160 L230 300"/>
+    <path class="dz" d="M60 280 L150 300 L90 230" stroke-width="8"/>
+  </g>
+  <g id="drizzleHi" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"><path class="dz" d="M40 66 L120 36 L70 136 L200 46 L110 196 L280 66 L170 256 L300 156 L230 296"/></g>
+  </svg>`;
+}
+const scoopSVG=(c=['#fff8e8','#f2e2c2','#d9c29a'],flecks='#3b2a1a')=>`<svg viewBox="0 0 200 200" style="overflow:visible"><defs><radialGradient id="sc${c[0].slice(1)}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".65" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient></defs>
+  <ellipse cx="100" cy="170" rx="80" ry="16" fill="#000" opacity=".18"/>
+  <path d="M22 130 C10 70 50 20 100 20 C150 20 190 70 178 130 C185 150 165 160 150 152 C140 168 120 160 112 166 C100 175 86 160 76 166 C60 170 52 154 44 158 C26 162 16 148 22 130Z" fill="url(#sc${c[0].slice(1)})"/>
+  ${[...Array(14)].map(()=>`<circle cx="${50+Math.random()*100}" cy="${50+Math.random()*80}" r="1.6" fill="${flecks}" opacity=".5"/>`).join('')}
+  <ellipse cx="70" cy="58" rx="22" ry="12" fill="#fff" opacity=".55" transform="rotate(-25 70 58)"/></svg>`;
+const chocTop=`<svg viewBox="0 0 200 200" style="position:absolute;inset:0;overflow:visible"><path d="M30 80 C40 30 160 30 172 80 C176 96 170 120 164 112 C160 104 158 140 150 138 C142 136 146 108 136 110 C128 112 132 150 120 150 C108 150 114 112 102 114 C92 116 98 132 88 132 C78 132 82 108 72 108 C62 108 66 140 56 140 C46 140 52 104 42 104 C30 104 26 96 30 80Z" fill="#3a1a0b"/><path d="M50 56 C80 36 120 36 150 52" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const strawberry=`<svg viewBox="0 0 80 80"><path d="M40 74 C14 58 8 34 16 22 C24 10 56 10 64 22 C72 34 66 58 40 74Z" fill="#d0313b"/><path d="M40 74 C22 60 18 40 22 26 C30 18 50 18 58 26 C62 40 58 60 40 74Z" fill="#ef5b5e" opacity=".55"/>${[...Array(11)].map((_,i)=>`<ellipse cx="${22+(i*13)%38}" cy="${28+((i*7)%30)}" rx="1.6" ry="2.4" fill="#ffe08a"/>`).join('')}<path d="M24 20 L32 6 L40 16 L48 6 L56 20 Z" fill="#3e8a3a"/></svg>`;
+const blueberry=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#2b3970"/><circle cx="20" cy="20" r="17" fill="url(#bbg)"/><defs><radialGradient id="bbg" cx="35%" cy="30%"><stop offset="0" stop-color="#8090c8" stop-opacity=".8"/><stop offset="1" stop-color="#1b2450" stop-opacity="0"/></radialGradient></defs><path d="M16 10 l4 4 l4 -4 M20 14 v-5" stroke="#121a3a" stroke-width="2" fill="none"/></svg>`;
+const hazel=`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="14" ry="12" fill="#b07a3e"/><ellipse cx="16" cy="18" rx="5" ry="3" fill="#e0b47a" opacity=".7"/></svg>`;
+const mint=`<svg viewBox="0 0 60 40"><path d="M4 20 C20 0 46 4 56 20 C46 36 20 40 4 20Z" fill="#4a9a52"/><path d="M6 20 H54" stroke="#2f6e36" stroke-width="2"/></svg>`;
+
+/* ---------- rig ---------- */
+const rig=$('#rig');
+const rings=(n,step,col)=>{let h='';for(let i=n;i>=1;i--)h+=`<div class="ring" style="transform:translateZ(${-i*step}px);${col?'background:'+col(i/n):''}"></div>`;return h};
+const TOP=[ // toppings: x,y on waffle plane, type, size
+ [-90,-70,'s',74],[95,-40,'s',70],[-20,95,'s',66],[60,85,'b',30],[-110,40,'b',28],[115,60,'b',30],[10,-110,'b',26],[-60,-120,'h',26],[130,-100,'h',24],[-130,-10,'h',24],[40,-80,'m',46]];
+rig.innerHTML=`
+ <div class="L plate" id="plate">${rings(4,3,t=>`hsl(35,18%,${82-t*14}%)`)}<div class="face"></div></div>
+ <div class="L waffle" id="waffle">${rings(12,2.6,t=>`hsl(30,${70-t*10}%,${42-t*16}%)`)}<div class="face">${waffleFace()}</div></div>
+ <div class="bb scoop" id="scoop">${scoopSVG()}<div id="chocTop" style="position:absolute;inset:0;opacity:0;clip-path:inset(0 0 100% 0)">${chocTop}</div></div>
+ ${TOP.map((t,i)=>`<div class="bb top" data-i="${i}" style="width:${t[3]}px;height:${t[3]}px;left:${-t[3]/2}px;top:${-t[3]/2}px">${{s:strawberry,b:blueberry,h:hazel,m:mint}[t[2]]}</div>`).join('')}`;
+$$('.dz').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.dataset.l=L});
+const dust=$('#dust');for(let i=0;i<70;i++){const d=document.createElement('i');d.dataset.x=Math.random();d.dataset.s=Math.random();dust.appendChild(d)}
+
+const PS=['#ps1','#ps2','#ps3','#ps4'].map(q=>$(q));
+Promise.all(PS.map(i=>i.complete&&i.naturalWidth?1:new Promise((ok,no)=>{i.onload=ok;i.onerror=no}))).then(()=>$('#scene').classList.add('photo'),()=>{});
+let mx=0,my=0,smx=0,smy=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const story=$('#story'),panels=$$('.copy .panel'),steps=$$('.side .step'),bars=$$('#prog b');
+let stage=-1;
+function frame(t){
+  smx+=(mx-smx)*.06;smy+=(my-smy)*.06;
+  const r=story.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
+  const tilt=lerp(8,60,ease(seg(p,.14,.3)));
+  const spin=t*.008*(1-ease(seg(p,.1,.28)))+lerp(18,-12,seg(p,.14,1));
+  const bob=Math.sin(t*.002)*10*(1-seg(p,.12,.26));
+  const plate=ease(seg(p,.16,.3));
+  const scoop=seg(p,.26,.38);
+  const pour=seg(p,.42,.6), drz=seg(p,.46,.62), tops=seg(p,.62,.8), fin=seg(p,.82,1);
+  rig.style.transform=`translateY(${bob+lerp(-20,40,plate)}px) rotateX(${tilt-smy*8}deg) rotateY(${smx*14}deg) rotateZ(${spin}deg) scale(${lerp(1.05,1,plate)})`;
+  $('#plate').style.opacity=plate;$('#plate').style.transform=`translateZ(-36px) scale(${lerp(.6,1,plate)})`;
+  $('#waffle').style.transform=`translateZ(${lerp(0,0,plate)}px)`;
+  // billboard helper: counter-rotate so items face camera
+  const bbT=(z,extra='')=>`translateZ(${z}px) rotateZ(${-spin}deg) rotateY(${-smx*14}deg) rotateX(${-(tilt-smy*8)}deg) ${extra}`;
+  const sc=back(scoop);const squash=1+Math.sin(clamp((scoop-.7)/.3)*Math.PI)*.12;
+  const sEl=$('#scoop');sEl.style.opacity=scoop>0?1:0;sEl.style.transform=bbT(lerp(900,40,sc),`scale(${squash},${2-squash})`);
+  $('#chocTop').style.opacity=pour>0?1:0;$('#chocTop').style.clipPath=`inset(0 0 ${100-ease(seg(p,.46,.58))*100}% 0)`;
+  $$('.dz').forEach(d=>d.style.strokeDashoffset=d.dataset.l*(1-drz));
+  $$('.top').forEach((el,i)=>{const tp=TOP[i];const k=back(clamp((tops-i*.05)/.45));el.style.opacity=k>0?1:0;
+    // position within waffle plane: translate x,y then billboard
+    el.style.transform=`translate(${tp[0]}px,${tp[1]}px) `+bbT(lerp(700,24,k),`rotate(${(i*47)%60-30}deg)`)});
+  // pour stream (2D overlay)
+  const sp=$('#streamPath'),sh=$('#streamHi'),S=$('#stream');
+  const photo=$('#scene').classList.contains('photo');
+  let targetY=innerHeight*.54-150;
+  if(photo){
+    const w1=1-seg(p,.12,.2), w2=seg(p,.12,.2)*(1-seg(p,.42,.5)), w3=seg(p,.42,.5)*(1-seg(p,.6,.68)), w4=seg(p,.6,.68);
+    $('#ptilt').style.transform=`translateY(${bob}px) rotateX(${smy*-12+lerp(0,8,plate)}deg) rotateY(${smx*16}deg)`;
+    PS[0].style.cssText=`opacity:${w1};transform:rotate(${t*.006%360}deg) scale(${.92+.08*w1})`;
+    PS[1].style.cssText=`opacity:${w2};transform:scale(${lerp(.86,1,plate)}) rotate(${lerp(-12,0,plate)}deg)`;
+    PS[2].style.cssText=`opacity:${w3};transform:scale(${1+pour*.03})`;
+    PS[3].style.cssText=`opacity:${w4};transform:translateY(${(1-seg(p,.6,.72))*-30}px) scale(${1+fin*.04}) rotate(${lerp(6,0,seg(p,.6,.75))}deg)`;
+    const pr=$('#pstack').getBoundingClientRect(); targetY=Math.max(2,pr.top+pr.height*.03);
+  }
+  S.style.height=targetY+'px';S.setAttribute('viewBox',`0 0 60 ${targetY}`);
+  const head=clamp(pour*2.2)*targetY, tail=photo?(p>.6?targetY:0):clamp((pour-.55)/.45)*targetY;
+  if(pour>0&&pour<1){let d=`M${30-9} ${tail}`;const pts=[];for(let y=tail;y<=head;y+=10){const w=8+Math.sin(y*.04+t*.01)*1.5;const x=30+Math.sin(y*.02+t*.006)*3;pts.push([x,y,w])}
+    d='M'+pts.map(q=>`${q[0]-q[2]} ${q[1]}`).join(' L')+' L'+pts.reverse().map(q=>`${q[0]+q[2]} ${q[1]}`).join(' L')+'Z';sp.setAttribute('d',d);
+    sh.setAttribute('d','M'+pts.reverse().map(q=>`${q[0]-q[2]*.3} ${q[1]}`).join(' L'));}else{sp.setAttribute('d','');sh.setAttribute('d','')}
+  // sugar dust
+  $$('#dust i').forEach(d=>{const x=+d.dataset.x,s=+d.dataset.s;const k=clamp((fin-s*.4)/.6);const y=((t*.03*(.5+s))%(innerHeight*.5));d.style.left=(50+(x-.5)*30)+'%';d.style.top=(15+k*0)+(y/innerHeight*100)+'%';d.style.opacity=k*(.4+s*.6)*(fin<1?1:.7)});
+  $('#bgword').style.transform=`translate(calc(-50% + ${(p-.5)*-300}px),-50%)`;
+  bars.forEach((b,i)=>b.style.transform=`scaleX(${clamp(p*4-i)})`);
+  const s=p<.15?0:p<.4?1:p<.6?2:p<.8?3:4;
+  if(s!==stage){stage=s;panels.forEach((e,i)=>e.classList.toggle('on',i===s));steps.forEach((e,i)=>e.classList.toggle('on',i===s))}
+  $('#hint').style.opacity=p>.02?0:1;
+  $('#nav').classList.toggle('solid',scrollY>story.offsetHeight-innerHeight);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- builder ---------- */
+const OPT={
+ base:[['waffle','Brioche waffle',9],['bubble','Bubble waffle',9.5],['pancake','Pancake stack',8.5],['crepe','Crêpe fold',8]],
+ scoops:[['vanilla','Vanilla',2.5,['#fff8e8','#f2e2c2','#d9c29a']],['pistachio','Pistachio',3,['#d9edb8','#a9c97c','#7e9f55']],['choc','Dark choc',2.5,['#8a5a3c','#5e3520','#3a1d10']],['berry','Raspberry',2.5,['#ffc2cc','#f0788c','#c34560']],['caramel','Caramel',2.5,['#ffe2b0','#e8b46a','#b97a30']]],
+ sauce:[['dark','Warm dark chocolate',0,'#3a1a0b'],['caramel','Salted caramel',0,'#b56a1f'],['berry','Berry coulis',0,'#8f1f35'],['none','No sauce',0,null]],
+ tops:[['strawberry','Strawberries',1.5],['blueberry','Blueberries',1.5],['hazelnut','Hazelnuts',1],['biscoff','Biscuit crumb',1],['mint','Fresh mint',.5],['sugar','Icing sugar',0]]
+};
+let sel={base:'waffle',scoops:['vanilla'],sauce:'dark',tops:['strawberry','sugar']};
+function chips(){
+  $$('[data-g]').forEach(g=>{const k=g.dataset.g;g.innerHTML=OPT[k].map(o=>{const on=Array.isArray(sel[k])?sel[k].includes(o[0])||(k==='scoops'&&sel.scoops.includes(o[0])):sel[k]===o[0];const cnt=k==='scoops'?sel.scoops.filter(x=>x===o[0]).length:0;
+   const dot=k==='scoops'?`<i style="background:${o[3][1]}"></i>`:k==='sauce'&&o[3]?`<i style="background:${o[3]}"></i>`:'';
+   return `<button class="chip ${on?'on':''}" data-k="${o[0]}">${dot}${o[1]}${cnt>1?' ×'+cnt:''}${o[2]?` <small>+$${o[2].toFixed(2)}</small>`:''}</button>`}).join('')});
+}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-g] .chip');if(!c)return;const g=c.parentElement.dataset.g,k=c.dataset.k;
+  if(g==='scoops'){if(sel.scoops.length<3)sel.scoops.push(k);else{sel.scoops=[k];}}
+  else if(g==='tops'){sel.tops=sel.tops.includes(k)?sel.tops.filter(x=>x!==k):[...sel.tops,k]}
+  else sel[g]=k;
+  chips();draw();});
+function price(){let s=OPT.base.find(o=>o[0]===sel.base)[2];sel.scoops.forEach(k=>s+=OPT.scoops.find(o=>o[0]===k)[2]);sel.tops.forEach(k=>s+=OPT.tops.find(o=>o[0]===k)[2]);return s}
+function name(){const b={waffle:'Waffle',bubble:'Bubble',pancake:'Stack',crepe:'Crêpe'}[sel.base];const sc=OPT.scoops.find(o=>o[0]===sel.scoops[0]);return sc?`${sc[1]} ${b}`:`Plain ${b}`}
+let drawN=0;
+function draw(){
+  drawN++;
+  const sauce=OPT.sauce.find(o=>o[0]===sel.sauce)[3];
+  let base='';
+  if(sel.base==='waffle'){base=`<g transform="translate(250 330)"><path d="M-150 -10 L150 -10 L135 30 L-135 30Z" fill="#b8702a"/><rect x="-150" y="-60" width="300" height="56" rx="16" fill="#e1a050"/>${[...Array(7)].map((_,i)=>`<rect x="${-138+i*40}" y="-52" width="30" height="40" rx="6" fill="#b7722e"/>`).join('')}</g>`}
+  if(sel.base==='bubble'){base=`<g transform="translate(250 320)">${[...Array(16)].map((_,i)=>`<circle cx="${-140+(i%8)*40}" cy="${-30+Math.floor(i/8)*30}" r="22" fill="${i%2?'#e9ac5c':'#dc9a48'}"/><ellipse cx="${-146+(i%8)*40}" cy="${-38+Math.floor(i/8)*30}" rx="8" ry="5" fill="#fff" opacity=".3"/>`).join('')}</g>`}
+  if(sel.base==='pancake'){base=`<g transform="translate(250 340)">${[0,1,2,3].map(i=>`<ellipse cx="0" cy="${-i*24}" rx="150" ry="34" fill="#c8843c"/><ellipse cx="0" cy="${-i*24-6}" rx="148" ry="30" fill="#e8b46e"/>`).join('')}</g>`}
+  if(sel.base==='crepe'){base=`<g transform="translate(250 320)"><path d="M-160 20 Q0 -90 160 20 Q0 50 -160 20Z" fill="#f0c98a"/><path d="M-160 20 Q-20 -40 120 -10 Q0 40 -160 20Z" fill="#e2ad62" opacity=".8"/>${[...Array(10)].map(()=>`<circle cx="${-120+Math.random()*240}" cy="${-10+Math.random()*30}" r="${3+Math.random()*4}" fill="#c98a42" opacity=".5"/>`).join('')}</g>`}
+  const baseTop=sel.base==='pancake'?240:sel.base==='crepe'?270:265;
+  let scoops='';sel.scoops.forEach((k,i)=>{const c=OPT.scoops.find(o=>o[0]===k)[3];const x=250+(i-(sel.scoops.length-1)/2)*92,y=baseTop-70-(i===1&&sel.scoops.length===3?20:0);
+    scoops+=`<g style="animation:pop${drawN%2} .5s cubic-bezier(.3,1.5,.5,1) ${i*.05}s both;transform-origin:${x}px ${y+60}px"><path transform="translate(${x-62} ${y-45}) scale(.62)" d="M22 130 C10 70 50 20 100 20 C150 20 190 70 178 130 C185 150 165 160 150 152 C140 168 120 160 112 166 C100 175 86 160 76 166 C60 170 52 154 44 158 C26 162 16 148 22 130Z" fill="${c[1]}"/><ellipse cx="${x-14}" cy="${y-12}" rx="14" ry="8" fill="${c[0]}" opacity=".9"/></g>`});
+  let sauceSvg='';if(sauce){sauceSvg=`<path d="M120 ${baseTop+4} C160 ${baseTop-60} 340 ${baseTop-60} 380 ${baseTop+4} C384 ${baseTop+30} 372 ${baseTop+30} 368 ${baseTop+14} C362 ${baseTop+50} 348 ${baseTop+48} 346 ${baseTop+16} C330 ${baseTop+30} 300 ${baseTop+6} 280 ${baseTop+20} C270 ${baseTop+60} 254 ${baseTop+60} 252 ${baseTop+18} C232 ${baseTop+24} 210 ${baseTop+6} 190 ${baseTop+18} C180 ${baseTop+44} 166 ${baseTop+42} 164 ${baseTop+14} C150 ${baseTop+20} 120 ${baseTop+22} 120 ${baseTop+4}Z" fill="${sauce}" opacity=".95" style="animation:drip .8s ease-out both"/>`;
+    if(sel.scoops.length)sauceSvg+=`<path d="M${250-60} ${baseTop-110} C220 ${baseTop-150} 280 ${baseTop-150} ${250+60} ${baseTop-110} C305 ${baseTop-90} 298 ${baseTop-70} 290 ${baseTop-92} C282 ${baseTop-70} 270 ${baseTop-70} 266 ${baseTop-98} C255 ${baseTop-80} 240 ${baseTop-84} 236 ${baseTop-100} C226 ${baseTop-80} 212 ${baseTop-84} ${250-60} ${baseTop-110}Z" fill="${sauce}" style="animation:drip .8s .2s ease-out both"/>`}
+  let tops='';const seedR=(i)=>((Math.sin(i*99.7)*1e4)%1+1)%1;
+  sel.tops.forEach((k,ti)=>{for(let i=0;i<(k==='sugar'?0:k==='mint'?2:5);i++){const x=130+seedR(i+ti*10)*240,y=baseTop-30-seedR(i*3+ti)*90;const d=(ti*5+i)*.04;
+    const el={strawberry:`<path d="M0 14 C-12 6 -14 -6 -8 -10 C-2 -14 2 -14 8 -10 C14 -6 12 6 0 14Z" fill="#d0313b"/><path d="M-6 -11 L0 -16 L6 -11Z" fill="#3e8a3a"/>`,blueberry:`<circle r="8" fill="#2b3970"/><circle cx="-2" cy="-3" r="3" fill="#7f8fc5" opacity=".6"/>`,hazelnut:`<ellipse rx="8" ry="7" fill="#b07a3e"/>`,biscoff:`<rect x="-6" y="-4" width="12" height="9" rx="2" fill="#a8642a"/>`,mint:`<path d="M-14 0 C-6 -10 8 -10 14 0 C8 10 -6 10 -14 0Z" fill="#4a9a52"/>`}[k];
+    tops+=`<g transform="translate(${x} ${y}) rotate(${seedR(i+ti)*90})"><g style="animation:fall .6s cubic-bezier(.3,1.4,.5,1) ${d}s both">${el}</g></g>`}});
+  let sugar='';if(sel.tops.includes('sugar'))for(let i=0;i<90;i++)sugar+=`<circle cx="${110+seedR(i)*280}" cy="${baseTop-160+seedR(i*7)*200}" r="${.8+seedR(i*3)*1.6}" fill="#fff" opacity=".9" style="animation:sift 1s ${seedR(i)*.6}s both"/>`;
+  $('#pv').innerHTML=`<style>@keyframes pop0{from{transform:translateY(-200px) scale(.6);opacity:0}}@keyframes pop1{from{transform:translateY(-200px) scale(.6);opacity:0}}@keyframes fall{from{transform:translateY(-220px);opacity:0}}@keyframes drip{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}@keyframes sift{from{transform:translateY(-60px);opacity:0}}</style>
+   <ellipse cx="250" cy="380" rx="220" ry="54" fill="#000" opacity=".25"/><ellipse cx="250" cy="370" rx="215" ry="52" fill="#e9e1d6"/><ellipse cx="250" cy="364" rx="170" ry="38" fill="#fbf8f3"/>
+   ${base}${sauceSvg}${scoops}${tops}${sugar}`;
+  $('#pp').textContent='$'+price().toFixed(2);$('#pname').textContent=name();
+}
+chips();draw();
+let cart=[];
+function renderCart(){$('#cartlist').innerHTML=cart.map((c,i)=>`<div><span>${c.n}</span><span>$${c.p.toFixed(2)}<button data-rm="${i}">✕</button></span></div>`).join('')+(cart.length?`<div style="font-weight:800"><span>Total</span><span>$${cart.reduce((a,c)=>a+c.p,0).toFixed(2)}</span></div>`:'');$('#cartn').textContent=cart.length;$('#cartn').classList.add('bump');setTimeout(()=>$('#cartn').classList.remove('bump'),300)}
+$('#cartlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){cart.splice(+b.dataset.rm,1);renderCart()}});
+$('#addcart').onclick=()=>{cart.push({n:name(),p:price()});renderCart();toast(`${name()} added to your order`)};
+$('#rand').onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)][0];sel={base:pick(OPT.base),scoops:[pick(OPT.scoops),pick(OPT.scoops)],sauce:pick(OPT.sauce.slice(0,3)),tops:OPT.tops.filter(()=>Math.random()>.5).map(o=>o[0])};chips();draw()};
+
+/* ---------- menu ---------- */
+const MENU=[
+ [['The Signature','Brioche waffle, vanilla gelato, warm dark chocolate, berries, hazelnut','14'],['Lotus Crunch','Biscuit spread, caramelised biscuit crumb, vanilla','13',1],['Pistachio Cloud','Pistachio cream, pistachio gelato, rose petals','15'],['Strawberries & Cream','Fresh strawberries, whipped cream, white chocolate','12'],['Banoffee','Banana, dulce de leche, whipped cream, cocoa nibs','13'],['Savoury Brunch','Chicken, hot honey, chives (weekends only)','15']],
+ [['Brownie Sundae','Warm brownie, three scoops, fudge, cherry','12'],['Affogato','Vanilla gelato drowned in a double espresso','7'],['Berry Pavlova Cup','Meringue, berry coulis, mascarpone cream','10',1],['Kids Cup','One scoop, sprinkles, a wafer','5']],
+ [['Hot Chocolate','Melted 54% chocolate, steamed milk','5.5'],['Iced Latte','Double shot, choice of milk','5'],['Milkshake','Any gelato flavour, blended thick','7'],['Fresh Mint Tea','Moroccan-style, sweetened to order','4'],['Pistachio Latte','House pistachio syrup, espresso','6',1]]
+];
+function renderMenu(i){$('#menulist').innerHTML=MENU[i].map((m,j)=>`<div class="item" style="animation-delay:${j*.06}s"><h3>${m[0]}${m[3]?'<span class="new">NEW</span>':''}</h3><span class="dots"></span><span class="pr">$${m[2]}</span><p>${m[1]}</p></div>`).join('');
+  const b=$$('#tabs button')[i];$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#pill').style.left=b.offsetLeft+'px';$('#pill').style.width=b.offsetWidth+'px'}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)renderMenu(+b.dataset.t)});
+renderMenu(0);addEventListener('load',()=>renderMenu(+($('#tabs .on').dataset.t)));
+
+/* ---------- about art: parallax waffle grid ---------- */
+let g='<rect width="400" height="500" fill="#c98a3c"/>';for(let i=0;i<6;i++)for(let j=0;j<8;j++)g+=`<rect x="${10+i*66}" y="${10+j*66}" width="50" height="50" rx="10" fill="#9a5a20"/><rect x="${14+i*66}" y="${14+j*66}" width="42" height="42" rx="8" fill="#b06a28"/>`;
+g+='<g id="gdrip">'+[60,150,250,330].map((x,i)=>`<path d="M${x-14} -10 V${120+i*40} a14 14 0 0 0 28 0 V-10Z" fill="#3a1a0b"/>`).join('')+'</g>';
+$('#gsvg').innerHTML=g;
+
+/* ---------- booking ---------- */
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let bk={day:null,time:null,g:2};
+const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+$('#days').innerHTML=days.map((d,i)=>`<button type="button" class="day" data-i="${i}" ${d.getDay()===1?'disabled':''}>${i===0?'Today':DN[d.getDay()]}<b>${d.getDate()}</b></button>`).join('');
+function times(){const d=days[bk.day??0].getDay();const end=d===5||d===6?22:d===0?20:21;const s=d===0?11:12;let h='';for(let x=s;x<=end;x++)for(const m of['00','30'])h+=`<button type="button" class="chip" data-t="${x}:${m}">${x>12?x-12:x}:${m}${x>=12?'pm':'am'}</button>`;$('#times').innerHTML=h}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;bk.day=+b.dataset.i;bk.time=null;$$('.day').forEach(x=>x.classList.toggle('on',x===b));times()});
+$('#times').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;bk.time=b.textContent;$$('#times .chip').forEach(x=>x.classList.toggle('on',x===b))});
+$('#minus').onclick=()=>{bk.g=Math.max(1,bk.g-1);$('#guests').textContent=bk.g};$('#plus').onclick=()=>{if(bk.g>=8)return toast('For 9+ guests, please call us');bk.g++;$('#guests').textContent=bk.g};
+(()=>{const first=$$('.day:not(:disabled)')[0];first.click()})();
+$('#bform').addEventListener('submit',e=>{e.preventDefault();if(!bk.time)return toast('Pick a time first');const d=days[bk.day];
+  $('#ticket').innerHTML=`<b>${$('#bn').value}</b><br>${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · ${bk.time}<br>Table for ${bk.g}${$('#bnote').value?'<br>Note: '+$('#bnote').value:''}`;$('#book').classList.add('sent')});
+(()=>{const n=new Date(),d=n.getDay(),h=n.getHours()+n.getMinutes()/60;const o={0:[11,21],2:[12,22],3:[12,22],4:[12,22],5:[12,23],6:[12,23]}[d];const isOpen=o&&h>=o[0]&&h<o[1];$('#open').classList.toggle('closed',!isOpen);$('#open span').textContent=isOpen?`Open now · until ${o[1]-12}pm`:'Closed right now · see hours above'})();
+
+/* ---------- reveal / counters / misc ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.c;let s;const go=t=>{s??=t;const k=clamp((t-s)/1600);el.textContent=Math.round(to*ease(k)).toLocaleString();if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go);co.unobserve(el)}),{threshold:.6});
+$$('[data-c]').forEach(el=>co.observe(el));
+addEventListener('scroll',()=>{const a=$('#gridart').getBoundingClientRect();const k=(a.top+a.height/2-innerHeight/2)/innerHeight;$('#gsvg').style.transform=`translateY(${k*-60}px)`;if($('#gphoto'))$('#gphoto').style.transform=`translateY(${k*-70}px) rotate(${k*6}deg)`;$('#gdrip').style.transform=`translateY(${clamp(1-(a.top/innerHeight),0,1.2)*80-60}px)`},{passive:true});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
